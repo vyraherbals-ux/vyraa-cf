@@ -2064,3 +2064,12 @@ details.faq { border-bottom: 1px solid var(--line); padding: 12px 0; }
 details.faq summary { cursor: pointer; font-weight: 600; font-size: 15.5px; }
 details.faq p { margin: 8px 0 0; line-height: 1.65; }
 .app-note { margin-top: 22px; font-size: 14.5px; color: var(--ink-2); }
+
+/* hero: keep the buy button above the fold on laptops (1366x768) */
+@media (min-width: 880px) {
+  .kit-hero { aspect-ratio: 16 / 9; }
+  .hero-unified { padding-top: 6px; }
+  .hero-unified__head { margin-bottom: 12px; }
+  .cats-mini { padding-top: 18px; }
+}
+@media (max-width: 879px) { .wa-fab { transition: opacity .2s ease, transform .2s ease; } .wa-fab--hide { opacity: 0; pointer-events: none; transform: translateY(8px); } }

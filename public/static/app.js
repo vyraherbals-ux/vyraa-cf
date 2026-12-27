@@ -707,5 +707,11 @@
     });
   }
 
-  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters();
+  function initHeroFab() {
+    var buy = document.querySelector(".unit-combo__actions"), fab = document.querySelector(".wa-fab");
+    if (!buy || !fab || !("IntersectionObserver" in window) || !window.matchMedia("(max-width: 879px)").matches) return;
+    new IntersectionObserver(function (en) { fab.classList.toggle("wa-fab--hide", en[0].isIntersecting); }, { threshold: 0.01 }).observe(buy);
+  }
+
+  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
 })();

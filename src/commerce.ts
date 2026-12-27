@@ -59,6 +59,15 @@ const fromBuild = (): Row[] => buildProducts.filter((p) => p.id).map((p) => ({
  *  what the shopper saw, so the storefront snapshot wins for that id and /api/shiprocket/catalog/check reports it. */
 const handleKey = (h: unknown) => canonicalSlug(String(h ?? '').trim()).toLowerCase() /* alias-aware: hVYRA-OIL-500 == VYRA-OIL-500 */
 const sameProduct = (db: Row, b?: Row) => !b || handleKey(db.handle) === handleKey(b.handle)
+/* Full-catalogue reads (Shiprocket catalogue pulls) are memoised for 60 s per isolate: they are public data and the biggest repeat reader of
+ * `products`. Anything that prices a cart (ids given) always reads fresh, so a charged amount never comes from a stale cache. */
+let catMemo: { at: number; v: { rows: Row[]; source: 'db' | 'build' | 'merged' } } | null = null
+async function liveProductsCached(env: Bindings | undefined) {
+  if (catMemo && Date.now() - catMemo.at < 60_000) return catMemo.v
+  const v = await liveProducts(env)
+  if (v.source !== 'build') catMemo = { at: Date.now(), v }
+  return v
+}
 async function liveProducts(env: Bindings | undefined, ids?: number[]): Promise<{ rows: Row[]; source: 'db' | 'build' | 'merged' }> {
   const build = fromBuild(), bById = new Map(build.map((p) => [Number(p.id), p])), want = (r: Row[]) => (ids?.length ? r.filter((p) => ids.includes(Number(p.id))) : r)
   const db = adminDb(env) || anonDb(env)
@@ -279,7 +288,7 @@ export function mountCommerce(api: App) {
   /* catalogue Shiprocket pulls: public by design (same data as the storefront and feeds) */
   api.get('/shiprocket/catalog/products', async (c) => {
     c.header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
-    const u = new URL(c.req.url), { from, to } = paging(u), { rows } = await liveProducts(c.env)
+    const u = new URL(c.req.url), { from, to } = paging(u), { rows } = await liveProductsCached(c.env)
     return c.json({ data: { total: rows.length, products: rows.slice(from, to).map((p) => mapProduct(p, u.origin)) } })
   })
   api.get('/shiprocket/catalog/collections', (c) => {
@@ -291,7 +300,7 @@ export function mountCommerce(api: App) {
     c.header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
     const u = new URL(c.req.url), { from, to } = paging(u), col = collections(u.origin).find((x) => x.id === Number(u.searchParams.get('collection_id')))
     if (!col) return c.json({ data: { total: 0, products: [] } })
-    const { rows } = await liveProducts(c.env), inside = rows.filter((p) => col._cats.includes(String(p.category || '').trim().toLowerCase()))
+    const { rows } = await liveProductsCached(c.env), inside = rows.filter((p) => col._cats.includes(String(p.category || '').trim().toLowerCase()))
     return c.json({ data: { total: inside.length, products: inside.slice(from, to).map((p) => mapProduct(p, u.origin)) } })
   })
 

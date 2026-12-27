@@ -68,7 +68,7 @@
       if (seq !== cseq) return; cbusy = false;
       if (j && j.ok) {
         coupon = { code: (j.coupon && j.coupon.code) || code, discount: +j.discount || 0, desc: (j.coupon && j.coupon.description) || '', total: +j.itemsTotal || total() };
-        saveCoupon(); cmsg = { t: 'ok', m: 'Coupon ' + coupon.code + ' applied. You save ' + inr(coupon.discount) + '.' };
+        saveCoupon(); cmsg = { t: 'ok', m: 'Coupon ' + coupon.code + ' applied. Discount ' + inr(coupon.discount) + '.' };
       } else { coupon = null; saveCoupon(); cmsg = { t: 'err', m: humanReason(j && j.reason) }; }
       render();
     }).catch(function () { if (seq !== cseq) return; cbusy = false; cmsg = { t: 'err', m: 'Could not reach the coupon service. Check your connection and try again.' }; render(); });
@@ -83,7 +83,7 @@
       var code = coupon.code, seq = ++cseq;
       window.VyraCheckout.validateCoupon(code, couponItems()).then(function (j) {
         if (seq !== cseq) return;
-        if (j && j.ok) { coupon.discount = +j.discount || 0; coupon.total = +j.itemsTotal || total(); saveCoupon(); cmsg = { t: 'ok', m: 'Coupon ' + coupon.code + ' applied. You save ' + inr(coupon.discount) + '.' }; }
+        if (j && j.ok) { coupon.discount = +j.discount || 0; coupon.total = +j.itemsTotal || total(); saveCoupon(); cmsg = { t: 'ok', m: 'Coupon ' + coupon.code + ' applied. Discount ' + inr(coupon.discount) + '.' }; }
         else { coupon = null; saveCoupon(); cmsg = { t: 'err', m: humanReason(j && j.reason) }; }
         render();
       }).catch(function () {});
@@ -109,7 +109,7 @@
       return '<div class="citem"><a href="' + it.u + '"><img src="' + it.i + '" alt="' + esc(it.n || 'Cart item') + '" width="76" height="76"></a><div>' +
         '<b>' + esc(it.n) + '</b>' + (it.l ? '<small>' + esc(it.l) + '</small>' : '') +
         '<div class="citem__row"><div class="qty"><button type="button" data-q="-1" data-sku="' + l.sku + '" aria-label="Decrease">&minus;</button><output>' + l.qty + '</output><button type="button" data-q="1" data-sku="' + l.sku + '" aria-label="Increase">+</button></div>' +
-        '<strong>' + inr(it.p * l.qty) + '</strong></div>' +
+        '<strong class=\"citem__price\">' + (it.m && it.m > it.p ? '<s>' + inr(it.m * l.qty) + '</s>' : '') + '<span>' + inr(it.p * l.qty) + '</span></strong></div>' +
         '<button type="button" class="citem__rm" data-rm="' + l.sku + '">Remove</button></div></div>';
     }).join('');
     var t = total(), savings = cart.reduce(function (a, l) { var it = DATA.items[l.sku]; return a + Math.max(0, it.m - it.p) * l.qty; }, 0);
@@ -126,7 +126,7 @@
       '<button type="button" class="linkbtn drawer__wa" data-wa-order>Prefer to order on WhatsApp?</button></div>');
     foot.innerHTML =
       '<div class="foot__sums"><div class="drawer__row"><span>Subtotal</span><b>' + inr(pay) + '</b></div>' +
-      (saveAll ? '<div class="drawer__row foot__save"><span>You save</span><span>' + inr(saveAll) + '</span></div>' : '') + '</div>' +
+      (saveAll ? '<div class="drawer__row foot__save"><span>Discount applied</span><span>&minus;' + inr(saveAll) + '</span></div>' : '') + '</div>' +
       '<button type="button" class="btn btn--block" data-checkout>Checkout securely</button>';
   }
   function waOrder() {
@@ -424,6 +424,27 @@
   }
 
   /* ------------------------------------------------------------ misc */
+  /* animated counters: 0 -> target once, when scrolled into view (final number is in the HTML for no-JS/bots) */
+  function initCounters() {
+    var els = $$('[data-count]'); if (!els.length) return;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    function run(el) {
+      var to = +el.dataset.count, suf = el.dataset.suffix || '', t0 = null, dur = 1400;
+      function step(ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(to * e) + suf;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); run(x.target); } });
+    }, { threshold: .6 });
+    els.forEach(function (el) { el.textContent = '0' + (el.dataset.suffix || ''); io.observe(el); });
+  }
+
   function initDots() {
     $$('[data-dots]').forEach(function (d) {
       var rail = document.getElementById(d.dataset.dots); if (!rail) return;
@@ -621,5 +642,5 @@
     });
   }
 
-  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact();
+  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters();
 })();

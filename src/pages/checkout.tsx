@@ -29,6 +29,7 @@ export const OrderPlaced = ({ id }: { id: string }) => (
       <dl class="result-facts">
         <div><dt>Order ID</dt><dd id="op-id">{id}</dd></div>
         <div><dt>Estimated delivery</dt><dd id="op-eta">7 to 12 working days</dd></div>
+        <div id="op-awb-row" hidden><dt>Tracking number (AWB)</dt><dd class="copyrow"><span id="op-awb"></span><button type="button" class="copybtn" id="op-awb-copy" aria-label="Copy tracking number"><Icon n="copy" /><span>Copy</span></button></dd></div>
       </dl>
       <div class="result-actions">
         <a class="btn" id="op-track" href={`/track-order?id=${encodeURIComponent(id)}`}><Icon n="truck" /> Track order</a>

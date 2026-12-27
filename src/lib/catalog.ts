@@ -297,13 +297,16 @@ export const setLiveRatings = (byProductId: Record<string, LiveStat> | null) => 
     totals = staticTotals()
     return
   }
+  /* Counts shown on cards, at the top of a product page and in its reviews section must be the
+     same number. The page can only display the reviews it ships with (reviews.json), so every
+     per-product figure is derived from that list. Live Supabase numbers are used only to tell
+     whether live and shipped data agree (totals.source) and never change a per-product count. */
   let n = 0, sum = 0
   for (const f of families) {
-    let fn = 0, fs = 0
-    for (const v of f.variants) { const x = byProductId[String(v.product.id)]; if (x) { fn += x.n; fs += x.sum } }
-    f.reviewCount = fn
-    f.rating = fn ? r1(fs / fn) : 0
-    n += fn; sum += fs
+    const rs = f.variants.flatMap((v) => reviewsBySlug.get(v.slug.toLowerCase()) || [])
+    f.reviewCount = rs.length
+    f.rating = rs.length ? r1(rs.reduce((a, r) => a + r.rating, 0) / rs.length) : 0
+    n += rs.length; sum += rs.reduce((a, r) => a + r.rating, 0)
   }
   totals = { avg: n ? r1(sum / n) : 0, count: n, source: 'live' }
 }

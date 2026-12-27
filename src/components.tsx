@@ -35,10 +35,16 @@ const P: Record<string, string> = {
   headset: '<path d="M4.500 13v-1a7.500 7.500 0 0 1 15 0v1"/><rect x="3.500" y="13" width="4" height="6" rx="1.500"/><rect x="16.500" y="13" width="4" height="6" rx="1.500"/>',
   tag: '<path d="M3.500 12.500V4.500h8l9 9-8 8-9-9Z"/><circle cx="8" cy="9" r="1.200"/>',
   pin: '<path d="M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.400-6.500 11-6.500 11Z"/><circle cx="12" cy="10" r="2.400"/>',
+  copy: '<rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 8.500v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
   box: '<path d="m3.500 7.500 8.500-4 8.500 4v9l-8.500 4-8.500-4v-9Z"/><path d="m3.500 7.500 8.500 4 8.500-4M12 11.500v9"/>',
 }
 export const Icon = ({ n, fill, cls }: { n: string; fill?: boolean; cls?: string }) =>
   raw(`<svg class="icon${fill ? ' icon--fill' : ''}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`)
+
+/** Original-colour brand marks (Instagram, WhatsApp). Self-coloured, independent of the outline icon set. */
+export const BrandIcon = ({ n }: { n: 'instagram' | 'whatsapp' }) => n === 'instagram'
+  ? raw('<svg class="brand-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><radialGradient id="ig-g" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="3" y="3" width="42" height="42" rx="12" fill="url(#ig-g)"/><rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="6.2" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="16" r="1.9" fill="#fff"/></svg>')
+  : raw('<svg class="brand-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="21" fill="#25D366"/><path fill="#fff" d="M24.1 11.5c-6.800 0-12.300 5.500-12.300 12.200 0 2.200.6 4.200 1.600 6l-1.700 6.100 6.300-1.600c1.700.9 3.600 1.500 5.600 1.500 6.800 0 12.300-5.500 12.300-12.200 0-6.700-5.500-12-11.800-12Zm0 22.200c-1.800 0-3.600-.5-5.100-1.400l-.4-.2-3.700 1 1-3.600-.2-.4c-1-1.600-1.500-3.400-1.500-5.300 0-5.600 4.600-10.100 10.200-10.100s10.200 4.500 10.200 10.100c0 5.500-4.600 9.900-10.500 9.900Zm5.600-7.400c-.3-.2-1.800-.9-2.100-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-1 1.200-.2.200-.4.200-.7.100-.3-.2-1.300-.5-2.500-1.500-.9-.8-1.500-1.800-1.700-2.100-.2-.3 0-.5.100-.6.100-.1.300-.4.500-.6.200-.2.200-.3.300-.5.100-.2.100-.4 0-.6-.1-.2-.7-1.700-1-2.300-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400-.3.300-1.200 1.100-1.200 2.700s1.200 3.100 1.400 3.300c.2.200 2.400 3.600 5.800 5 .8.4 1.400.6 1.900.7.8.3 1.500.2 2.100.1.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400-.1-.1-.3-.2-.6-.3Z"/></svg>')
 
 const json = (o: unknown) => raw(JSON.stringify(o).replace(/</g, '\\u003c'))
 
@@ -135,6 +141,7 @@ export const ProductCard = ({ f, eager, hidden }: { f: Family; eager?: boolean; 
       <div class="pcard__body">
         {eyebrow && <p class="pcard__eyebrow">{eyebrow}</p>}
         <h3 class="pcard__title"><a href={href} data-role="link">{f.title}</a></h3>
+        {f.reviewCount === 0 && <span class="pcard__rev pcard__rev--none">No reviews yet</span>}
         {f.reviewCount > 0 && (
           <a class="pcard__rev" href={`${href}#reviews`} aria-label={`Rated ${f.rating.toFixed(1)} out of 5 from ${f.reviewCount} reviews`}>
             <Icon n="star" fill /><b>{f.rating.toFixed(1)}</b><span>{'\u00B7'} {f.reviewCount} review{f.reviewCount === 1 ? '' : 's'}</span>

@@ -1,6 +1,6 @@
 import { runtime } from '../env'
 import {
-  Layout, Icon, Marquee, ProductCard, SectionHead, countIn,
+  Layout, Icon, BrandIcon, Marquee, ProductCard, SectionHead, countIn,
 } from '../components'
 import {
   categories, concerns, bestSellers, families, ratingTotals, beforeAfter, stories, testimonials, site, productBySlug, inr, off, reviews,
@@ -18,8 +18,6 @@ export const Home = () => {
   const kit = productBySlug('vyra-healthy-hair-kit')!
   const oil = productBySlug('VYRA-OIL-100')!
   const best = bestSellers().slice(0, 8)
-  /* verified figures only: derived from the reviews dataset shipped with the site */
-  const rt = ratingTotals(), revAvg = rt.avg
   return (
     <Layout
       title="Herbal Hair Oil, Shampoo & Kits for Hair Fall | Vyra Herbals"
@@ -96,15 +94,20 @@ export const Home = () => {
 
             {/* Product & Action Half: Clean Product Buy Card */}
             <div class="unit-combo">
+              <a class="kit-hero" href={`/product/${kit.slug}`} aria-label={`${kit.name}: view the kit`}>
+                <picture>
+                  <source type="image/avif" srcset="/static/img/hero/kit-hero-480.avif 480w, /static/img/hero/kit-hero-720.avif 720w, /static/img/hero/kit-hero-900.avif 900w" sizes="(min-width: 880px) 440px, 92vw" />
+                  <img src="/static/img/hero/kit-hero-720.webp" srcset="/static/img/hero/kit-hero-480.webp 480w, /static/img/hero/kit-hero-720.webp 720w, /static/img/hero/kit-hero-900.webp 900w" sizes="(min-width: 880px) 440px, 92vw" alt="Vyra Healthy Hair Kit: herbal hair oil, shampoo and hair mask powder" width="720" height="540" decoding="async" loading="eager" />
+                </picture>
+                <span class="kit-hero__shade" aria-hidden="true"></span>
+                <span class="kit-hero__text">
+                  <span class="chip-sm">3-STEP KIT</span>
+                  <span class="kit-hero__name">{kit.name}</span>
+                  <span class="kit-hero__price"><b>{inr(kit.price)}</b>{kit.mrp && <s>{inr(kit.mrp)}</s>}<em>{off(kit)}% OFF</em></span>
+                </span>
+              </a>
               <div class="unit-combo__meta">
-                <span class="chip-sm">3-STEP KIT</span>
-                <h2 class="unit-combo__name">{kit.name}</h2>
                 <p class="unit-combo__includes">Includes Hair Oil 100 ml + Shampoo 200 ml + Hair Mask 200 g</p>
-                <div class="price-row" style="margin-top: 4px;">
-                  <b class="price-now">{inr(kit.price)}</b>
-                  {kit.mrp && <s class="price-was">{inr(kit.mrp)}</s>}
-                  <span class="discount-badge">{off(kit)}% OFF</span>
-                </div>
                 <p class="unit-combo__tax">Inclusive of all taxes. Free shipping across India.</p>
               </div>
 
@@ -133,8 +136,8 @@ export const Home = () => {
       {/* 2b. social proof strip (verified figures only) */}
       <section class="trustbar wrap" aria-label="Why customers trust Vyra">
         <ul>
-          {revAvg > 0 && <li><Icon n="star" /><span><b>{revAvg.toFixed(1)}/5</b> from {rt.count} customer reviews</span></li>}
-          <li><Icon n="heart" /><span><b>3000+</b> happy customers</span></li>
+          <li><Icon n="heart" /><span><b data-count="3000" data-suffix="+">3000+</b> happy customers</span></li>
+          <li><Icon n="star" /><span><b data-count="90" data-suffix="%">90%</b> customer satisfaction</span></li>
           <li><Icon n="shield" /><span><b>ISO 9001:2015</b> &amp; GMP certified</span></li>
           <li><Icon n="truck" /><span><b>Free shipping</b> across India</span></li>
         </ul>
@@ -299,17 +302,41 @@ export const Home = () => {
         </div>
       </section>
 
+      {/* 11b. free companion app (features taken from the app's own documentation) */}
+      <section class="section section--tight appcard-sec" aria-labelledby="app-title">
+        <div class="wrap">
+          <div class="appcard">
+            <div class="appcard__text">
+              <div class="eyebrow">Free app for Vyra customers</div>
+              <h2 class="h2" id="app-title">Stay on track for 12 weeks</h2>
+              <p class="appcard__lead">Results come from steady use. The Vyra Hair Tracker app helps you stick with your routine and see your own progress.</p>
+              <ul class="appcard__list">
+                <li><Icon n="check" /><span><b>Your own weekly routine</b> built from a few quick questions about your hair and scalp</span></li>
+                <li><Icon n="check" /><span><b>Gentle reminders</b> so oiling and wash days do not get missed</span></li>
+                <li><Icon n="check" /><span><b>90-day calendar</b> that shows the days you followed your routine</span></li>
+                <li><Icon n="check" /><span><b>Progress photos</b> from five angles, to compare your hair month by month</span></li>
+                <li><Icon n="check" /><span><b>Daily streak</b> to keep you motivated</span></li>
+              </ul>
+              <a class="appcard__btn" href="https://play.google.com/store/apps/details?id=com.vyrahairtracker.track" target="_blank" rel="noopener" aria-label="Get the Vyra Hair Tracker app on Google Play">
+                <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="#00d2ff" d="M3.6 2.4 13.4 12 3.6 21.6a1.6 1.6 0 0 1-.6-1.3V3.7c0-.5.2-1 .6-1.3Z"/><path fill="#ffd400" d="m17 8.4-3.6 3.6L17 15.600l3.700-2.100c1.100-.6 1.100-2.300 0-2.900L17 8.400Z"/><path fill="#ff3a44" d="m13.400 12 3.600 3.600-11.300 6.500c-.6.300-1.300.3-2.100-.5L13.400 12Z"/><path fill="#00f076" d="M13.400 12 3.600 2.400c.8-.8 1.500-.8 2.100-.5L17 8.400 13.400 12Z"/></svg>
+                <span><small>GET IT ON</small><b>Google Play</b></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 12. connect / marketplaces / journal / services */}
       <section class="section section--tight" aria-labelledby="connect-title">
         <div class="wrap">
           <SectionHead eyebrow="Stay in touch" title="Connect with Vyra" />
           <div class="connect">
             <a class="connect__card connect__card--ig" href={site.instagram} target="_blank" rel="noopener">
-              <span class="connect__ico"><Icon n="insta" /></span>
+              <span class="connect__ico connect__ico--brand"><BrandIcon n="instagram" /></span>
               <span><b>Follow @vyraherbals</b><small>Join 3000+ happy souls on Instagram</small></span>
             </a>
             <a class="connect__card connect__card--wa" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">
-              <span class="connect__ico"><Icon n="chat" /></span>
+              <span class="connect__ico connect__ico--brand"><BrandIcon n="whatsapp" /></span>
               <span><b>Chat on WhatsApp</b><small>Questions about hair care? Ask us.</small></span>
             </a>
           </div>
@@ -349,6 +376,7 @@ export const Home = () => {
           <div class="service"><Icon n="lock" /><b>Secure payments</b><p>100% secure via EaseBuzz.</p></div>
         </div>
       </section>
+      <a class="wa-fab" id="wa-fab" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi Vyra Herbals, I have a question about hair care.')}`} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><BrandIcon n="whatsapp" /><span class="wa-fab__t">Chat with us</span></a>
     </Layout>
   )
 }

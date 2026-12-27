@@ -125,7 +125,7 @@ export const PrivacyPolicy = () => (
       { h: 'What we collect', body: [
         'When you place an order or contact us we collect:',
         ['<strong>Contact details:</strong> your name, phone number and email address.', '<strong>Delivery details:</strong> your shipping address and pincode.', '<strong>Order details:</strong> the products you bought, coupons used, payment status and delivery status.', '<strong>Messages:</strong> what you send us on WhatsApp, email or the contact form so we can help you.', '<strong>Usage data:</strong> pages viewed, device and browser type, and approximate location, collected through cookies and similar technologies.'],
-        'We do not see or store your card, UPI PIN or net-banking credentials. Payments are processed by our payment partners (Shiprocket Checkout and Easebuzz) on their own secure pages.',
+        'We do not see or store your card, UPI PIN or net-banking credentials. Payments are processed by our secure payment partners on their own pages.',
       ] },
       { h: 'How we use it', body: [
         ['To process, ship and deliver your order and send order, payment and tracking updates by SMS, email or WhatsApp.', 'To provide customer support and handle any issue with an order.', 'To prevent fraud, duplicate orders and misuse of coupons.', 'To understand which pages and products are useful so we can improve the website, and to measure our advertising.', 'To meet legal, tax and accounting obligations.'],
@@ -133,14 +133,10 @@ export const PrivacyPolicy = () => (
       ] },
       { h: 'Who we share it with', body: [
         'We share the minimum necessary information with partners who help us serve you:',
-        ['<strong>Courier and logistics partners</strong> (such as iCarry and the couriers it works with) receive your name, phone, address and order value to deliver your parcel.', '<strong>Payment and checkout providers</strong> (Shiprocket Checkout, Easebuzz) process your payment.', '<strong>Messaging providers</strong> (Meta WhatsApp Business Platform) deliver order and support messages.', '<strong>Analytics and advertising providers</strong> (Google Analytics, Meta Pixel, Microsoft Clarity) receive usage data as described under Cookies.', '<strong>Infrastructure providers</strong> (Cloudflare, Supabase, Vercel) host our systems and database.'],
+        ['<strong>Courier and delivery partners</strong> receive your name, phone, address and order value to deliver your parcel.', '<strong>Payment partners</strong> process your payment securely.', '<strong>Service providers</strong> help us send order and support messages, understand how the site is used and keep our systems running.'],
         'We do not sell your personal information. We may disclose information if the law or a government authority requires it.',
       ] },
-      { h: 'Cookies and tracking', body: [
-        'We use cookies and similar technologies to keep your cart, remember preferences, measure traffic and measure advertising:',
-        ['<strong>Essential:</strong> keep your cart and checkout working.', '<strong>Analytics:</strong> Google Analytics and Microsoft Clarity help us see how the site is used, including anonymised session recordings. Clarity masks sensitive form fields.', '<strong>Advertising:</strong> Meta Pixel helps us measure the results of our Facebook and Instagram ads.'],
-        'You can block or delete cookies in your browser settings. The site still works, but your cart may not be remembered.',
-      ] },
+      { h: 'Cookies', body: ['We use cookies to keep your cart working, remember your preferences and understand how the site is used. You can block or delete cookies in your browser settings. The site still works, but your cart may not be remembered.'] },
       { h: 'How long we keep it', body: ['We keep order and invoice records for as long as tax and accounting law requires. Support messages and marketing preferences are kept while your relationship with us is active and deleted or anonymised when no longer needed.'] },
       { h: 'Security', body: ['Our website and APIs are served over HTTPS. Access to customer data is restricted to authorised team members and protected by authentication. No online system is perfectly secure, but we work to protect your information and fix problems promptly.'] },
       { h: 'Your rights', body: [

@@ -333,6 +333,7 @@ export function mountCommerce(api: App) {
       items: (Array.isArray(o.items) ? o.items : []).map((i: Row) => ({ id: i.id, title: i.title, handle: i.handle, sku: i.sku, quantity: i.quantity, price: i.price })),
       shipping: { name: ship.fullName, city: ship.city, state: ship.state, pincode: ship.pincode }, edd: ship.srEdd || null,
       delivery_status: o.delivery_status, tracking_id: o.tracking_id || null,
+      awb: o.awb_code || (o.tracking_id && o.tracking_id !== String(o.shipment_id) ? o.tracking_id : null),
     } })
   })
 

@@ -218,6 +218,17 @@
         $('#op-id', mount).textContent = oid;
         $('#op-track', mount).href = '/track-order?id=' + encodeURIComponent(oid);
         $('#op-wa', mount).href = waLink('Hi Vyra Herbals, I need help with my order ' + oid + '.');
+        if (o.awb) {
+          var row = $('#op-awb-row', mount), av = $('#op-awb', mount), cb = $('#op-awb-copy', mount);
+          if (row && av && cb) {
+            av.textContent = o.awb; row.hidden = false;
+            cb.addEventListener('click', function () {
+              var done = function (ok) { var t = cb.querySelector('span'); if (t) t.textContent = ok ? 'Copied' : 'Press and hold to copy'; setTimeout(function () { if (t) t.textContent = 'Copy'; }, 1800); };
+              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(o.awb)).then(function () { done(true); }, function () { done(false); });
+              else { try { var r = document.createRange(); r.selectNodeContents(av); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(document.execCommand('copy')); } catch (e) { done(false); } }
+            });
+          }
+        }
         var edd = o.estimated_delivery || o.edd; if (edd) { try { eta.textContent = new Date(edd).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) {} }
         box.innerHTML = '<b>Your items</b>' +
           (items.length ? '<ul class="op-list">' + items.map(function (i) { return '<li>' + esc(i.quantity) + ' x ' + esc(i.title || i.name) + '</li>'; }).join('') + '</ul>' : '') +

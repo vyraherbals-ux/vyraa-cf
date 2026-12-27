@@ -71,8 +71,24 @@ const rateOf = (c: any): number | null => {
   const f = num(c?.freight_cost ?? c?.freight_charge); return f ? f + (num(c?.cod_cost ?? c?.cod_charge) ?? 0) : null
 }
 type Cand = { courierId: string; group: string; rate: number | null }
+
+/** Couriers the owner allows auto-booking with. Default list; `*` = no filter. Matching ignores case, spaces and punctuation ("Blue Dart" = "Bluedart"). */
+export const DEFAULT_ALLOWED_COURIERS = 'Bluedart,Xpressbees,Delhivery,Amazon'
+const squash = (s: unknown) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
+export function allowedCourierList(env?: Bindings): string[] | null {
+  const raw = (env?.ICARRY_ALLOWED_COURIERS || '').trim() || DEFAULT_ALLOWED_COURIERS
+  if (raw === '*') return null
+  const l = raw.split(',').map(squash).filter(Boolean)
+  return l.length ? l : null
+}
+/** Keep only the estimate rows whose courier name/group matches an allowed name. Applied BEFORE cheapest/priority ranking. */
+export function filterAllowedCouriers(est: any[], env?: Bindings): any[] {
+  const allow = allowedCourierList(env); if (!allow) return est || []
+  return (est || []).filter((c) => { const n = squash(`${c?.courier_group_name || ''} ${c?.courier_name || ''}`); return allow.some((a) => n.includes(a)) })
+}
+
 export function rankCouriers(est: any[], env?: Bindings): Cand[] {
-  const usable = (est || []).filter((c) => c?.courier_id !== undefined && c?.courier_id !== null && String(c.courier_id) !== '')
+  const usable = filterAllowedCouriers(est, env).filter((c) => c?.courier_id !== undefined && c?.courier_id !== null && String(c.courier_id) !== '')
   const seen = new Set<string>(), out: Cand[] = []
   const push = (c: any, rate: number | null) => { const id = String(c.courier_id); if (seen.has(id)) return; seen.add(id); out.push({ courierId: id, group: c.courier_group_name || c.courier_name || '', rate }) }
   if ((env?.ICARRY_SELECT_CHEAPEST || '') !== 'false') usable.map((c) => ({ c, r: rateOf(c) })).filter((x) => x.r !== null).sort((a, b) => a.r! - b.r!).forEach((x) => push(x.c, x.r))
@@ -120,10 +136,10 @@ export async function bookShipment(env: Bindings | undefined, order: Record<stri
   const paid = Number(order.transaction_price), advance = Number.isFinite(paid) && paid > 0 && paid < declared ? paid : COD_ADVANCE_DEFAULT
   const collect = prepaid ? declared : Math.max(1, declared - advance), invoice = prepaid ? declared : Math.max(1, declared - COD_FEE)
 
-  let cands: Cand[] = []
+  let cands: Cand[] = [], estCount = 0
   if ((env?.ICARRY_BOOK_ON_CREATE || '') !== 'false') {
     const budget = Math.min(EST_MS, left() - SAVE_RESERVE_MS - 2500)
-    if (budget >= 1200) cands = rankCouriers(await estimate(env, tk.token, { pin, type: prepaid ? 'P' : 'C', value: collect }, budget), env)
+    if (budget >= 1200) { const est = await estimate(env, tk.token, { pin, type: prepaid ? 'P' : 'C', value: collect }, budget); estCount = est.length; cands = rankCouriers(est, env) }
   }
   const p = new URLSearchParams()
   p.append('pickup_address_id', env?.ICARRY_PICKUP_ADDRESS_ID || '1'); p.append('client_order_id', String(order.id))
@@ -148,7 +164,7 @@ export async function bookShipment(env: Bindings | undefined, order: Record<stri
   }
   if (timedOut) return { success: false, message: last, timedOut: true }
   const sv = await attempt(env, tk.token, withP('save_only', '1'), Math.min(SHIP_MS, Math.max(3000, left())))
-  if (sv.ok) { const r = ok(sv, ''); if (r.success) r.assign_error = refusals.join(' | ') || (cands.length ? 'no time for courier booking' : 'no serviceable courier in estimate'); return r }
+  if (sv.ok) { const r = ok(sv, ''); if (r.success) r.assign_error = refusals.join(' | ') || (cands.length ? 'no time for courier booking' : estCount ? 'no allowed courier serviceable for this pincode (allowed: ' + (env?.ICARRY_ALLOWED_COURIERS?.trim() || DEFAULT_ALLOWED_COURIERS) + ') - assign manually in iCarry' : 'no serviceable courier in estimate'); return r }
   return { success: false, message: last ? `${last} (save-only also failed: ${sv.message})` : sv.message, timedOut: sv.timedOut }
 }
 

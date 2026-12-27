@@ -28,6 +28,7 @@ const P: Record<string, string> = {
   leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 10-9"/>',
   shield: '<path d="M12 3 5 6v5.5c0 4.3 2.9 7.4 7 9.5 4.1-2.1 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
   drop: '<path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.700 12 3.500 12 3.500Z"/>',
+  user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.800 20c.8-4 3.700-6 7.200-6s6.400 2 7.200 6"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10Z"/>',
   chat: '<path d="M4 5h16v11H9l-5 4V5Z"/>',
   insta: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6"/>',
@@ -294,6 +295,10 @@ export const Layout = (p: LayoutProps) => {
                 <a href="/track-order" aria-current={p.active === 'track' ? 'page' : undefined}>Track Order</a>
               </nav>
               <div class="hdr-actions">
+                <a class="icon-btn" href="/account" id="acct-link" aria-label="Account and sign in (optional)">
+                  <Icon n="user" />
+                  <span class="dot" id="acct-dot" hidden></span>
+                </a>
                 <a class="icon-btn" href="/wishlist" id="wish-link" aria-label="Wishlist">
                   <Icon n="heart" />
                   <span class="badge" id="wish-count" aria-live="polite" hidden>0</span>

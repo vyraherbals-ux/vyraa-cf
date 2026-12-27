@@ -263,11 +263,8 @@ export const TrackOrder = () => (
   </Layout>
 )
 
-export const WishlistPage = () => (
-  <Layout title="Your wishlist | Vyra Herbals" desc="Products you saved on Vyra Herbals." active="" noCanonical noindex>
-    <div class="wrap" style="max-width:860px">
-      <header class="page-head"><Crumbs items={[{ href: '/', label: 'Home' }, { label: 'Wishlist' }]} /><h1 class="h2">Your wishlist</h1><p class="section__sub" id="wish-sub">Saved on this device. Sign in with your mobile number to keep it on every device.</p></header>
-      <section class="wauth" id="wish-auth" hidden aria-label="Sign in to sync your wishlist">
+export const AuthPanel = () => (
+<section class="wauth" id="wish-auth" hidden aria-label="Sign in to sync your wishlist">
         <div class="wauth__out" data-wauth="out">
           <p class="wauth__t"><b>Keep your wishlist on every device</b><span>Optional. We send a one-time code by SMS. No password.</span></p>
           <form class="wauth__form" data-wauth-phone novalidate>
@@ -289,6 +286,13 @@ export const WishlistPage = () => (
           <button type="button" class="btn btn--sm btn--outline" data-wauth-logout>Sign out</button>
         </div>
       </section>
+)
+
+export const WishlistPage = () => (
+  <Layout title="Your wishlist | Vyra Herbals" desc="Products you saved on Vyra Herbals." active="" noCanonical noindex>
+    <div class="wrap" style="max-width:860px">
+      <header class="page-head"><Crumbs items={[{ href: '/', label: 'Home' }, { label: 'Wishlist' }]} /><h1 class="h2">Your wishlist</h1><p class="section__sub" id="wish-sub">Saved on this device. Sign in with your mobile number to keep it on every device.</p></header>
+      <AuthPanel />
       <div id="wish-mount">
         <div id="wish-grid" class="wish-grid" />
         <div id="wish-empty" class="card-panel" hidden>
@@ -306,3 +310,20 @@ export const Simple = ({ title, body }: { title: string; body: string }) => (
   </Layout>
 )
 export { Marquee, SectionHead, inr }
+
+export const AccountPage = () => (
+  <Layout title="Your account | Vyra Herbals" desc="Optional sign-in with your mobile number to keep your wishlist on every device." active="" noCanonical noindex>
+    <div class="wrap" style="max-width:720px">
+      <header class="page-head"><Crumbs items={[{ href: '/', label: 'Home' }, { label: 'Account' }]} /><h1 class="h2">Your account</h1>
+        <p class="section__sub" id="wish-sub">Signing in is optional. You can browse, save products and check out as a guest at any time.</p></header>
+      <AuthPanel />
+      <noscript><p class="card-panel">Sign-in needs JavaScript. You can still shop and check out as a guest.</p></noscript>
+      <div class="acct-links">
+        <a class="card-panel" href="/wishlist"><b>Wishlist</b><span>Products you saved</span></a>
+        <a class="card-panel" href="/track-order"><b>Track an order</b><span>Use your order ID and delivery number</span></a>
+        <a class="card-panel" href="/contact"><b>Help</b><span>WhatsApp or email, Monday to Saturday</span></a>
+      </div>
+      <p class="section__sub" id="acct-off" hidden>Sign-in is not available right now. Everything else on the site works as usual.</p>
+    </div>
+  </Layout>
+)

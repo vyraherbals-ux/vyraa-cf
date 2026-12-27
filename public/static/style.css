@@ -2073,3 +2073,10 @@ details.faq p { margin: 8px 0 0; line-height: 1.65; }
   .cats-mini { padding-top: 18px; }
 }
 @media (max-width: 879px) { .wa-fab { transition: opacity .2s ease, transform .2s ease; } .wa-fab--hide { opacity: 0; pointer-events: none; transform: translateY(8px); } }
+
+/* optional account entry */
+.icon-btn .dot { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); border: 2px solid var(--paper, #fff); }
+.acct-links { display: grid; gap: 10px; margin-top: 16px; }
+.acct-links a { display: grid; gap: 2px; text-decoration: none; color: inherit; }
+.acct-links a span { font-size: 13.5px; color: var(--muted); }
+@media (min-width: 640px) { .acct-links { grid-template-columns: repeat(3, 1fr); } }

@@ -2,7 +2,7 @@ import blogsJson from './data/blogs.json'
 import { families, categories, concerns, products, productBySlug, productsIn } from './lib/catalog'
 import type { RuntimeCfg } from './env'
 
-const DISALLOW = ['/api/', '/admin/', '/cart', '/checkout', '/login', '/signup', '/profile', '/orders', '/order-placed', '/shiprocket/', '/wishlist', '/search', '/track-order', '/payment-failed', '/transaction', '/*?utm_', '/*?fbclid=', '/*?gclid=']
+const DISALLOW = ['/api/', '/admin/', '/cart', '/checkout', '/login', '/signup', '/profile', '/orders', '/order-placed', '/shiprocket/', '/wishlist', '/account', '/search', '/track-order', '/payment-failed', '/transaction', '/*?utm_', '/*?fbclid=', '/*?gclid=']
 const AI = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-Web', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'GoogleOther', 'meta-externalagent', 'Applebot-Extended', 'Bytespider', 'Amazonbot', 'CCBot', 'DuckAssistBot', 'MistralAI-User', 'YouBot']
 
 export function robotsTxt(rt: RuntimeCfg): string {

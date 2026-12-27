@@ -10,7 +10,7 @@ import { robotsTxt, sitemapXml, feedXml } from './seo'
 import { ReturnPage, OrderPlaced, PaymentFailed } from './pages/checkout'
 import { Home } from './pages/home'
 import { ProductPage, NotFound } from './pages/product'
-import { Shop, CategoryPage, CategoriesPage, ConcernsPage, ConcernPage, Search, BestSellers, ReviewsPage, TrackOrder, WishlistPage } from './pages/lists'
+import { Shop, CategoryPage, CategoriesPage, ConcernsPage, ConcernPage, Search, BestSellers, ReviewsPage, TrackOrder, WishlistPage, AccountPage } from './pages/lists'
 import { PrivacyPolicy, Terms, ShippingPolicy, RefundPolicy, Faqs, RoutinePage, About, AppPage, Contact, BlogList, BlogPost, blogBySlug } from './pages/content'
 import { familyOfSlug, productBySlug, categoryBySlug, concernBySlug, site, type SortKey } from './lib/catalog'
 
@@ -113,6 +113,7 @@ app.get('/llms.txt', (c) => c.text(llmsTxt(runtime().siteOrigin), 200, { 'Conten
 app.get('/ai.txt', (c) => c.text(aiTxt, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400' }))
 app.get('/track-order', (c) => c.html(<TrackOrder />))
 app.get('/wishlist', (c) => c.html(<WishlistPage />))
+app.get('/account', (c) => c.html(<AccountPage />))
 
 /* Content + legal pages (server-rendered, static data, edge cached) */
 app.get('/about', (c) => c.html(<About />))

@@ -220,6 +220,7 @@
     wishSave(); wishSync();
   }
   function authUi(who) {
+    var dot = $('#acct-dot'); if (dot) dot.hidden = !who;
     var box = $('#wish-auth'); if (!box) return;
     var out = $('[data-wauth=out]', box), inn = $('[data-wauth=in]', box), sub = $('#wish-sub');
     box.hidden = false; out.hidden = !!who; inn.hidden = !who;
@@ -242,7 +243,7 @@
     if (localStorage.getItem(LKEY)) resume();
     if (!box) return;
     fetch('/api/auth/status').then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.otp) { if (!wishIn) box.hidden = true; return; }
+      if (!j || !j.otp) { if (!wishIn) box.hidden = true; var off = $('#acct-off'); if (off && !wishIn) off.hidden = false; return; }
       if (!wishIn) authUi(null);
     }).catch(function () { box.hidden = true; });
     var phoneF = $('[data-wauth-phone]', box), codeF = $('[data-wauth-code]', box), msg = $('[data-wauth-msg]', box), vid = '', mobile = '';

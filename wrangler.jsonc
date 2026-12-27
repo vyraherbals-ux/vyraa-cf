@@ -4,7 +4,7 @@
   "compatibility_date": "2026-11-23",
   "pages_build_output_dir": "./dist",
   "compatibility_flags": ["nodejs_compat"],
-  // Non-secret runtime config. Safe default = staging (noindex, no feed/sitemap).
+  /* Non-secret runtime config. Safe default = staging (noindex, no feed/sitemap).
   // Production: set APP_ENV=production in the Cloudflare Pages dashboard (Production environment only).
   "vars": {
     "APP_ENV": "staging",
@@ -58,7 +58,7 @@
         "ANALYTICS_FORCE": "1",
         "WHATSAPP_ENABLED": "false",
         "ICARRY_PICKUP_ADDRESS_ID": "1",
-        "ICARRY_ORIGIN_PINCODE": "504231"
+        "ICARRY_ORIGIN_PINCODE": "504231"*/
       }
     }
   }

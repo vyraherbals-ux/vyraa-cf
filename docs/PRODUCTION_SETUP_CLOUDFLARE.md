@@ -72,7 +72,7 @@ needs your real credentials; nothing here has taken a real payment, booked a rea
    Back up first (Dashboard -> Database -> Backups). **Not yet run against prod from this repo.**
 3. The **test** project `products` table holds 6 synthetic rows (ids 1-6). They must never be copied to prod. Prod must
    hold your real catalogue (29 SKUs) - confirm with
-   `curl -s https://www.vyraherbals.com/api/shiprocket/catalog/products?page=1` after the cutover.
+   `curl -s https://vyraherbals.com/api/shiprocket/catalog/products?page=1` after the cutover.
 4. Keys (Dashboard -> Settings -> API Keys): copy the **publishable/anon** key and the **secret/service-role** key.
    New-style keys (`sb_publishable_...`, `sb_secret_...`) work; the code sends them in the `apikey` header only.
 5. RLS: the anon key must only be able to read catalogue rows. The service-role key is used only by server code
@@ -116,7 +116,9 @@ Production values currently committed (confirm the two **[OWNER]** ones on PR #3
 
 Optional (add to `env.production.vars` only if you need them): `ICARRY_SELECT_CHEAPEST` (default cheapest-first),
 `ICARRY_COURIER_PRIORITY` (comma list of courier ids), `ICARRY_MAX_COURIER_ATTEMPTS` (default 5),
-`WHATSAPP_TRACK_BUTTON_FALLBACK`, `WHATSAPP_SEND_ORDER_PLACED=false` (turn off only the order message).
+`WHATSAPP_TRACK_BUTTON_MODE` (`awb` default / `storefront`, see 7.1), `WHATSAPP_SEND_ORDER_PLACED=false` (turn off only the order message).
+
+> **Round 10:** most of the non-secret names in this table can now be changed **without a redeploy** in Admin -> Settings -> Integrations (stored in Supabase `site_settings.runtime_config`, read by this Worker with a 20 s memory + 60 s edge cache). See section 13. Secrets and `APP_ENV` can never be set that way.
 
 ### 3.3 Secrets (dashboard -> Pages -> vyraa -> Settings -> Variables and Secrets -> **Production** -> Add -> *Encrypt*)
 
@@ -192,14 +194,15 @@ Cutover order (nothing changes for shoppers until step 4):
 
 | Who calls | URL | Auth | Registered where |
 |---|---|---|---|
-| Shiprocket (product pull) | `https://www.vyraherbals.com/api/shiprocket/catalog/products` | public by design | Shiprocket dashboard **(done by you)** |
-| Shiprocket (collection pull) | `.../api/shiprocket/catalog/collections` | public | done |
-| Shiprocket (collection products pull) | `.../api/shiprocket/catalog/collection-products` | public | done |
-| Shiprocket order webhook | `.../api/shiprocket/webhook/order` | optional header token (6.3); order is re-fetched from Shiprocket and verified anyway | done (Real Time on, Shop Domain `vyraherbals.com`) |
+| Shiprocket (product pull) | `https://vyraherbals.com/api/shiprocket/catalog/products` | public by design | Shiprocket dashboard **(done by you)** |
+| Shiprocket (collection pull) | `https://vyraherbals.com/api/shiprocket/catalog/collections` | public | done |
+| Shiprocket (collection products pull) | `https://vyraherbals.com/api/shiprocket/catalog/collection-products` | public | done |
+| Shiprocket order webhook | `https://vyraherbals.com/api/shiprocket/webhook/order` | optional header token (6.3); order is re-fetched from Shiprocket and verified anyway | done (Real Time on, Shop Domain `vyraherbals.com`) |
 | Browser | `/api/shiprocket/token`, `/api/shiprocket/finalize` | origin check + rate limit | n/a |
-| iCarry status | `https://www.vyraherbals.com/api/icarry/webhook` | `token` field == your iCarry API key | iCarry -> Settings -> Webhooks (section 7) |
+| iCarry status | `https://vyraherbals.com/api/icarry/webhook` | `token` field == your iCarry API key | iCarry -> Settings -> Webhooks (section 7) |
 | Customer tracking | `/track-order` page -> `POST /api/shipping/track` | order id/AWB + delivery phone | n/a |
 | Health | `GET /api/health` | public, booleans only | n/a |
+| Meta WhatsApp webhook (lives on the **admin** host, not here) | `https://admin.vyraherbals.com/api/whatsapp/webhook` | Meta verify token + `X-Hub-Signature-256` | Meta developers -> WhatsApp -> Configuration (guide 05) |
 
 ---
 
@@ -245,7 +248,7 @@ variants never collide with product ids). They are cache-friendly: `s-maxage=300
 2. Pickup address: Settings -> Pickup/Warehouse addresses -> the numeric id -> `ICARRY_PICKUP_ADDRESS_ID`
    (currently `1`; **[OWNER] confirm**). Origin pincode `504231`.
 3. Webhook: iCarry -> Settings -> Webhooks -> "Order status sync" (`callback_type=sync_status`) -> URL
-   `https://www.vyraherbals.com/api/icarry/webhook`. iCarry sends your API key as the `token` form field, which the Worker
+   `https://vyraherbals.com/api/icarry/webhook`. iCarry sends your API key as the `token` form field, which the Worker
    compares to `ICARRY_KEY` (constant time). Press **Test Webhook**: it answers `{"ok":true,"test":true}` and changes
    nothing. NDR/weight events are acknowledged and ignored (handled in iCarry).
 4. What happens on a new order (all inside `ctx.waitUntil`): rate estimate -> cheapest serviceable courier (up to
@@ -259,6 +262,17 @@ variants never collide with product ids). They are cache-friendly: `s-maxage=300
    `https://www.icarry.in/track-shipment?...`.
 
 ---
+
+### 7.1 iCarry webhook / tracking - what I verified and what to check
+* Handler `POST /api/icarry/webhook` (this repo) accepts JSON or form posts, checks `token` == `ICARRY_KEY`, answers `is_test` calls, handles only
+  `callback_type=sync_status`, maps iCarry status codes (3 Shipped, 21 Delivered, 22 In Transit, 26 Out for delivery, 23 RTO, ...) to
+  `orders.delivery_status`, copies a new AWB into `awb_code`/`tracking_id`, is idempotent when iCarry repeats a status, and - new - sends the held
+  order confirmation when an AWB first appears. Looked up by `shipment_id` first, then `client_order_id`.
+* Things that can still go wrong **in the iCarry panel** (I cannot see it): webhook not saved / pointing at the old host; webhook type not
+  "Order status sync"; parcels left *unassigned* (no courier -> no AWB -> no customer message until you assign one - then the webhook delivers it).
+  Fix: Settings -> Webhooks -> URL above -> **Test Webhook** (expect `{"ok":true,"test":true}`), then assign a courier on one parcel and watch
+  `orders.awb_code` fill in.
+* The tracking link in the customer's WhatsApp (awb mode) is iCarry's own page; the storefront's `/track-order` works with order id + phone in either mode.
 
 ## 8. Meta Pixel, CAPI, analytics
 
@@ -304,7 +318,7 @@ variants never collide with product ids). They are cache-friendly: `s-maxage=300
 
 ## 11. Post-cutover checks (first hour)
 
-* `curl -s https://www.vyraherbals.com/api/health` -> `"env":"production"`, `testCode:false`, `liveFulfilment:true`.
+* `curl -s https://vyraherbals.com/api/health` -> `"env":"production"`, `testCode:false`, `liveFulfilment:true`.
 * `https://www.vyraherbals.com/robots.txt`, `/sitemap.xml`, `/feeds/google-merchant.xml` return content (they are empty/noindex on staging).
 * One real low-value order by you: Fastrr pays -> within ~20 s `orders.delivery_status='Booked'`, AWB visible, WhatsApp
   `order_placed` received, Events Manager shows one Purchase.
@@ -316,3 +330,87 @@ variants never collide with product ids). They are cache-friendly: `s-maxage=300
 * Real order, real iCarry booking, real WABA send, live Fastrr: **not yet exercised** (no live credentials used by me).
 * Rotate the GitHub token that was pasted in chat (it is a full-access PAT).
 * Easebuzz (legacy prepaid) is a Vercel-side fallback, not used by this storefront.
+
+---
+
+## 13. Round 10 additions
+
+### 13.1 Settings without redeploy
+* Admin -> Settings -> Integrations edits Supabase `site_settings` row `runtime_config` (a JSON object `NAME -> text`).
+  Run migration `20261226000001_runtime_settings.sql` (in the Vercel repo) once on Supabase first.
+* Editable here: `SHIPROCKET_CHECKOUT_ENABLED`, `SOCIAL_PROOF_LIVE`, `META_*`, `MEDIA_BASE_URL`, `WHATSAPP_ENABLED`,
+  `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_SEND_ORDER_PLACED`, `WHATSAPP_TEMPLATE_*`, `WHATSAPP_TRACK_BUTTON_MODE`,
+  `WHATSAPP_TEST_ALLOWLIST`, `ICARRY_*`, `STAGING_ALLOW_FULFILMENT`. Values apply within ~60-80 s (cache).
+* **Not** editable (and the code refuses to read them from the database): every secret/token/key, `APP_ENV`. Secrets stay in
+  Cloudflare/Vercel dashboards only. A wrong or missing row is harmless: the Worker falls back to the dashboard/`wrangler.jsonc` value.
+* Order of precedence: `runtime_config` value > Cloudflare variable > built-in default.
+
+### 13.2 Order confirmation never says `?awb=Pending`
+The Worker now waits for iCarry (inside the same `ctx.waitUntil`) **before** deciding about WhatsApp:
+* `WHATSAPP_TRACK_BUTTON_MODE=awb` (default; matches your currently approved template whose button base is
+  `https://www.icarry.in/track-shipment?awb={{1}}`): the message is sent as soon as an AWB exists - right after booking if iCarry
+  assigned a courier, otherwise from the iCarry webhook (7.1) the moment the AWB appears. Never sent with `Pending`. Duplicate-proof
+  (`message_queue.dedupe_key = ORDER_PLACED:<id>`).
+* `WHATSAPP_TRACK_BUTTON_MODE=storefront`: needs a **new** Meta template (e.g. `order_placed_v2`, same body, URL button base
+  `https://vyraherbals.com/track-order?id={{1}}`). Once approved set `WHATSAPP_TEMPLATE_ORDER_PLACED=order_placed_v2` and the mode
+  to `storefront`: the confirmation then goes out immediately, and the button opens your own tracking page with the order id.
+  Meta does not allow editing the base URL of an approved template, which is why a new template is required.
+
+### 13.3 Images from Cloudflare R2 (stops the Supabase egress / HTTP 402)
+Cause of the 7 GB egress: product/blog/testimonial images lived in Supabase Storage and were fetched by browsers, Facebook's
+catalog and link-preview crawlers, and Vercel's image optimizer on every view.
+* Bucket `vyra-media` (R2) holds 93 WebP files (ingredients, hero, before/after, kit). Ingredient images are also bundled as static assets.
+* `MEDIA_BASE_URL` = base URL of the bucket. Right now `https://pub-3c8461ef776a4071a429152ccd9cd547.r2.dev` (Cloudflare's
+  rate-limited **development** domain - fine for the preview, not for launch).
+* **[OWNER] before launch - custom domain `img.vyraherbals.com`:** Cloudflare -> R2 -> `vyra-media` -> Settings -> Custom domains ->
+  Add `img.vyraherbals.com` (the zone must be in the same Cloudflare account; if the DNS is elsewhere, add the CNAME it shows).
+  Then Admin -> Settings -> Integrations -> *Image CDN base URL* = `https://img.vyraherbals.com`. No redeploy.
+* The Worker rewrites any `https://<project>.supabase.co/storage/v1/object/public/...` URL found in rows to `MEDIA_BASE_URL` + the same key
+  **if that key exists in `src/data/media_keys.json`** (i.e. is already in R2); other URLs are left alone, so nothing breaks.
+* Vercel's `/_next/image` optimizer is switched off for these hosts (WebP is already produced); catalogue reads are cached 60 s;
+  `site_settings`, ratings and catalogue are edge-cached; the `shiprocket_credentials` 404 is cached negatively (the table does not exist
+  in your project: that line in the log was a harmless probe). `chat_reviews` belongs to the old Node site and is ignored.
+* **Not done by me (needs your approval, production data):** copying the remaining Supabase Storage files (blog covers, testimonial
+  photos, user uploads) to R2 and rewriting the URL columns. Steps: (1) copy: `rclone`/the Supabase dashboard download then
+  `wrangler r2 object put vyra-media/<key>`; (2) rewrite a column in SQL, test on the Preview project first:
+  `update blogs set cover_image = replace(cover_image,'https://obbohecegyagnqufelpx.supabase.co/storage/v1/object/public/','https://img.vyraherbals.com/');`
+  (repeat for each table/column); (3) keep the old Storage objects 7 days, then delete them. The admin "upload image" button still writes to
+  Supabase Storage; new uploads are small, but the bucket is the next thing to move (needs an R2 S3 key pair in Vercel - tell me and I will wire it).
+
+### 13.4 Phone-OTP sign-in and wishlist sync
+* Wishlist works for guests (browser storage). On `/wishlist` a visitor can sign in with the mobile number + OTP; the list then follows the number
+  across devices. Same OTP provider as the production site: **MessageCentral**.
+* CF **secrets** (Production and Preview): `MESSAGE_CENTRAL_KEY`, `MESSAGE_CENTRAL_CUSTOMER_ID` (copy the values already used by the Vercel/legacy site;
+  a key starting `eyJ` is used as the token directly). No extra secret: the HttpOnly session cookie is signed with a key derived from `SUPABASE_SERVICE_ROLE_KEY` (rotating that key signs everyone out).
+* Run the `wishlists` part of the migration (table keyed by 10-digit phone, RLS on, no public access; only the Worker's service key reads it).
+* Without the secrets the sign-in panel says OTP is unavailable and guests keep using localStorage - nothing else is affected.
+
+### 13.5 Shiprocket checkout colours (Fastrr)
+The Fastrr dashboard lets you set the store name, logo, policy links and the SMS toggle. Colour theming is **not self-service** - ask Shiprocket support
+(mail/chat) to apply this palette to the checkout so it matches the store:
+
+| Use | Hex |
+|---|---|
+| Page background | `#F8F4EC` (cream) |
+| Text / headings | `#1B281E` (ink) |
+| Primary button / links | `#2D7A3A` (leaf) |
+| Accent / offers | `#D16C50` (terracotta) |
+| Highlights, badges | `#EED3A8` (sand) |
+| Soft panels, borders | `#DFE8DC` (sage) |
+
+### 13.6 One-page cutover (in order)
+1. Vercel/Supabase (guide 05): apply migration `20261226000001_runtime_settings.sql` on **Preview** Supabase, test, then on **prod**.
+2. Set CF secrets: Shiprocket keys, `ICARRY_*`, `WHATSAPP_ACCESS_TOKEN`, `MESSAGE_CENTRAL_*`, `SUPABASE_*`.
+3. Preview checks (section 10) incl. one 100%-coupon order: AWB appears, no `?awb=Pending` anywhere, WhatsApp only when AWB exists (or immediately if storefront mode).
+4. R2 custom domain `img.vyraherbals.com`; set *Image CDN base URL*.
+5. Point DNS (section 4); add `vyraherbals.com` + `www` as Pages custom domains. Re-register webhooks (below) with the **final** hosts.
+6. Webhooks - exact URLs:
+   * Shiprocket order webhook: `https://vyraherbals.com/api/shiprocket/webhook/order`
+   * Shiprocket catalogue: `https://vyraherbals.com/api/shiprocket/catalog/products`, `.../collections`, `.../collection-products` (all under `/api/shiprocket/catalog/`)
+   * iCarry: `https://vyraherbals.com/api/icarry/webhook`
+   * Meta WhatsApp: `https://admin.vyraherbals.com/api/whatsapp/webhook` (old path `/api/webhooks/whatsapp` keeps working)
+   * Supabase `notify_user_registered` and every pg_cron/pg_net job: `https://admin.vyraherbals.com/...` (never the shopper host)
+7. Post-cutover checks (section 11). Rollback = point DNS back (5 min).
+(If your apex redirects to `www`, use whichever host is canonical; both are served by this Worker.)
+
+---

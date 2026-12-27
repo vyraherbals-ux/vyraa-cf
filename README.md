@@ -111,8 +111,13 @@ Public: `APP_ENV`, `SITE_ORIGIN`, `BACKEND_ORIGIN`, `SUPABASE_URL`,
 
 Secrets (Pages -> Settings -> Secrets): `META_CAPI_TOKEN` (Meta Conversions API relay;
 see `docs/07_INTEGRATIONS_OPS.md` section 7 for the Fastrr / dedup policy), `SUPABASE_SERVICE_ROLE_KEY`,
-`SHIPROCKET_API_KEY`, `SHIPROCKET_API_SECRET` (the long names `SHIPROCKET_CHECKOUT_API_KEY/_SECRET` also work),
+`MESSAGE_CENTRAL_KEY`, `MESSAGE_CENTRAL_CUSTOMER_ID` (phone-OTP wishlist sign-in), `SHIPROCKET_API_KEY`, `SHIPROCKET_API_SECRET` (the long names `SHIPROCKET_CHECKOUT_API_KEY/_SECRET` also work),
 `SHIPROCKET_WEBHOOK_TOKEN` (optional), `SUPABASE_ANON_KEY`.
+
+**Round 10 - settings without redeploy:** every non-secret name above (plus `WHATSAPP_*`, `ICARRY_*`, `MEDIA_BASE_URL`,
+`WHATSAPP_TRACK_BUTTON_MODE`) can be edited in the admin (Settings -> Integrations). They are stored in Supabase
+`site_settings.runtime_config` and read by this Worker (20 s memory + 60 s edge cache). Secrets and `APP_ENV` are never read from there.
+Images are served from Cloudflare R2 via `MEDIA_BASE_URL`. See `docs/PRODUCTION_SETUP_CLOUDFLARE.md` section 13 (settings, R2, OTP, Fastrr colours, cutover).
 
 **Pages quirk:** with a `wrangler.jsonc` present, Cloudflare Pages ignores dashboard *plain-text* variables
 (secrets still apply). Non-secret preview values are therefore declared in `wrangler.jsonc` -> `env.preview.vars`.

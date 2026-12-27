@@ -266,7 +266,29 @@ export const TrackOrder = () => (
 export const WishlistPage = () => (
   <Layout title="Your wishlist | Vyra Herbals" desc="Products you saved on Vyra Herbals." active="" noCanonical noindex>
     <div class="wrap" style="max-width:860px">
-      <header class="page-head"><Crumbs items={[{ href: '/', label: 'Home' }, { label: 'Wishlist' }]} /><h1 class="h2">Your wishlist</h1><p class="section__sub">Saved on this device only. Nothing is uploaded and you do not need an account.</p></header>
+      <header class="page-head"><Crumbs items={[{ href: '/', label: 'Home' }, { label: 'Wishlist' }]} /><h1 class="h2">Your wishlist</h1><p class="section__sub" id="wish-sub">Saved on this device. Sign in with your mobile number to keep it on every device.</p></header>
+      <section class="wauth" id="wish-auth" hidden aria-label="Sign in to sync your wishlist">
+        <div class="wauth__out" data-wauth="out">
+          <p class="wauth__t"><b>Keep your wishlist on every device</b><span>Optional. We send a one-time code by SMS. No password.</span></p>
+          <form class="wauth__form" data-wauth-phone novalidate>
+            <label class="sr-only" for="wauth-phone">Mobile number</label>
+            <span class="wauth__cc">+91</span>
+            <input id="wauth-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" required />
+            <button type="submit" class="btn btn--sm">Send code</button>
+          </form>
+          <form class="wauth__form" data-wauth-code hidden novalidate>
+            <label class="sr-only" for="wauth-code">One-time code</label>
+            <input id="wauth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter the code" required />
+            <button type="submit" class="btn btn--sm">Verify</button>
+            <button type="button" class="linkbtn" data-wauth-back>Change number</button>
+          </form>
+          <p class="wauth__msg" data-wauth-msg role="status" aria-live="polite"></p>
+        </div>
+        <div class="wauth__in" data-wauth="in" hidden>
+          <p class="wauth__t"><b>Signed in as <span data-wauth-who></span></b><span>Your wishlist is saved to your number.</span></p>
+          <button type="button" class="btn btn--sm btn--outline" data-wauth-logout>Sign out</button>
+        </div>
+      </section>
       <div id="wish-mount">
         <div id="wish-grid" class="wish-grid" />
         <div id="wish-empty" class="card-panel" hidden>

@@ -2038,3 +2038,17 @@ body.has-buybar { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 .appcard__btn b { font-size: 17px; font-weight: 700; }
 .appcard__btn:active { transform: scale(.98); }
 @media (min-width: 880px) { .appcard { padding: 36px 40px; } .appcard .h2 { font-size: 32px; } }
+
+/* 6. optional phone sign-in on the wishlist page */
+.wauth { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; display: grid; gap: 10px; }
+.wauth__out, .wauth__in { display: grid; gap: 10px; }
+.wauth__in { grid-template-columns: 1fr auto; align-items: center; }
+.wauth__t { margin: 0; display: grid; gap: 2px; font-size: 14px; }
+.wauth__t span { color: var(--muted); font-size: 12.5px; }
+.wauth__form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.wauth__form[hidden], .wauth__out[hidden], .wauth__in[hidden], .wauth[hidden] { display: none; }
+.wauth__form input { flex: 1 1 150px; min-width: 0; height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font-size: 16px; background: #fff; }
+.wauth__cc { height: 44px; display: grid; place-items: center; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); font-weight: 700; font-size: 14px; }
+.wauth__form .btn { min-height: 44px; margin: 0; }
+.wauth__msg { margin: 0; min-height: 1.2em; font-size: 12.5px; color: var(--leaf); }
+.wauth__msg.is-err { color: #b3261e; }

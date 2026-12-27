@@ -48,6 +48,11 @@ export type Bindings = {
   ICARRY_MAX_COURIER_ATTEMPTS?: string
   /** Meta WABA Cloud API (secrets: WHATSAPP_ACCESS_TOKEN). Same names as the Vercel admin. */
   MEDIA_BASE_URL?: string
+  /** Phone OTP for wishlist sign-in (same provider as the admin/prod login: MessageCentral). Secrets. */
+  MESSAGE_CENTRAL_KEY?: string
+  MESSAGE_CENTRAL_CUSTOMER_ID?: string
+  /** LOCAL TESTING ONLY: localhost mock; ignored otherwise */
+  MESSAGE_CENTRAL_BASE?: string
   WHATSAPP_ENABLED?: string
   WHATSAPP_PHONE_NUMBER_ID?: string
   WHATSAPP_ACCESS_TOKEN?: string

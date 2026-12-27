@@ -20,6 +20,7 @@ import { socialState } from './lib/social'
 import { runtime, truthy, type Bindings } from './env'
 import { normEmail, normPhone, num, sendCapi, sha256, str } from './lib/capi'
 import { mountCommerce } from './commerce'
+import { mountAuth } from './auth'
 import { srConfig } from './lib/shiprocket'
 
 export const api = new Hono<{ Bindings: Bindings }>()
@@ -149,6 +150,8 @@ api.post('/capi', async (c) => {
 
 /* standalone commerce: Shiprocket Fastrr session, order saving, coupons, tracking (no dependency on the Vercel admin host) */
 mountCommerce(api)
+/* optional phone sign-in (wishlist sync); same OTP provider as production */
+mountAuth(api)
 
 /* keep last: anything not matched above */
 api.all('*', (c) => c.json({ ok: false, reason: 'not_found' }, 404))

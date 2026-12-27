@@ -188,8 +188,8 @@
   }
   function wishToggle(sku) {
     if (!sku || !DATA.items[sku]) return;
-    if (wishHas(sku)) { wish = wish.filter(function (s) { return s !== sku; }); wishSave(); wishSync(); toast('Removed from your wishlist'); return; }
-    wish.unshift(sku); wishSave(); wishSync(); toast('Saved to your wishlist');
+    if (wishHas(sku)) { wish = wish.filter(function (s) { return s !== sku; }); wishSave(); wishSync(); wishPush({ remove: [sku] }); toast('Removed from your wishlist'); return; }
+    wish.unshift(sku); wishSave(); wishSync(); wishPush({ add: [sku] }); toast('Saved to your wishlist');
     var l = lineOf(sku, 1);
     /* one shared event_id: browser Pixel + server relay deduplicate. Not sent when removing. */
     if (l && window.VyraTrack && window.VyraTrack.enabled) { try { var pl = window.VyraTrack.payload([l]); window.VyraTrack.track('add_to_wishlist', pl); } catch (e) {} }
@@ -207,7 +207,72 @@
         '<button type="button" class="btn btn--sm btn--outline" data-wish="' + s + '" aria-label="Remove ' + esc(it.n) + ' from wishlist">Remove</button></div></div></article>';
     }).join('');
   }
-  function initWishlist() { wishLoad(); wishSync(); window.addEventListener('storage', function (e) { if (e.key === WKEY) { wishLoad(); wishSync(); } }); }
+  /* ---- optional phone sign-in: the wishlist follows the verified number (guests keep localStorage only) ---- */
+  var LKEY = 'vyra_wl_in', wishIn = false;
+  function jpost(url, body) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.__status = r.status; return j; }); });
+  }
+  function wishPush(delta) { if (wishIn) jpost('/api/wishlist', delta).then(function (j) { if (j && j.__status === 401) { wishIn = false; try { localStorage.removeItem(LKEY); } catch (e) {} authUi(null); } }).catch(function () {}); }
+  function wishAdopt(skus) {
+    var al = DATA.alias || {}, seen = {};
+    wish = (skus || []).map(function (s) { return al[s] || s; }).filter(function (s) { if (!DATA.items[s] || seen[s]) return false; seen[s] = 1; return true; });
+    wishSave(); wishSync();
+  }
+  function authUi(who) {
+    var box = $('#wish-auth'); if (!box) return;
+    var out = $('[data-wauth=out]', box), inn = $('[data-wauth=in]', box), sub = $('#wish-sub');
+    box.hidden = false; out.hidden = !!who; inn.hidden = !who;
+    if (who) { $('[data-wauth-who]', box).textContent = who; if (sub) sub.textContent = 'Saved to your mobile number, so it is here on every device.'; }
+    else if (sub) sub.textContent = 'Saved on this device. Sign in with your mobile number to keep it on every device.';
+  }
+  function initAuth() {
+    var box = $('#wish-auth');
+    if (!box && !localStorage.getItem(LKEY)) return;
+    function resume() {
+      return fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.loggedIn) {
+          wishIn = true; try { localStorage.setItem(LKEY, '1'); } catch (e) {} authUi(j.phone);
+          /* merge: whatever this device saved as a guest goes up, the account list comes down */
+          return jpost('/api/wishlist', { add: wish.slice() }).then(function (w) { if (w && w.ok) wishAdopt(w.skus); });
+        }
+        try { localStorage.removeItem(LKEY); } catch (e) {} authUi(null);
+      }).catch(function () {});
+    }
+    if (localStorage.getItem(LKEY)) resume();
+    if (!box) return;
+    fetch('/api/auth/status').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.otp) { if (!wishIn) box.hidden = true; return; }
+      if (!wishIn) authUi(null);
+    }).catch(function () { box.hidden = true; });
+    var phoneF = $('[data-wauth-phone]', box), codeF = $('[data-wauth-code]', box), msg = $('[data-wauth-msg]', box), vid = '', mobile = '';
+    function say(t, bad) { msg.textContent = t || ''; msg.classList.toggle('is-err', !!bad); }
+    phoneF.addEventListener('submit', function (e) {
+      e.preventDefault(); var v = ($('#wauth-phone').value || '').replace(/\D/g, '').slice(-10);
+      if (!/^[6-9]\d{9}$/.test(v)) { say('Enter a valid 10-digit mobile number.', true); return; }
+      var b = $('button', phoneF); b.disabled = true; say('Sending the code...');
+      jpost('/api/auth/otp/send', { phone: v }).then(function (j) {
+        b.disabled = false;
+        if (j && j.ok && j.verificationId) { vid = j.verificationId; mobile = v; phoneF.hidden = true; codeF.hidden = false; say('We sent a code to +91 ' + v + '.'); $('#wauth-code').focus(); }
+        else say((j && j.message) || 'Could not send the code. Please try again.', true);
+      }).catch(function () { b.disabled = false; say('Could not reach the server. Check your connection.', true); });
+    });
+    codeF.addEventListener('submit', function (e) {
+      e.preventDefault(); var c = ($('#wauth-code').value || '').replace(/\D/g, '');
+      if (c.length < 4) { say('Enter the code you received.', true); return; }
+      var b = $('button[type=submit]', codeF); b.disabled = true; say('Checking...');
+      jpost('/api/auth/otp/verify', { phone: mobile, verificationId: vid, code: c, guest: wish.slice() }).then(function (j) {
+        b.disabled = false;
+        if (j && j.ok) { wishIn = true; try { localStorage.setItem(LKEY, '1'); } catch (e2) {} wishAdopt(j.skus); authUi(j.phone); say(''); toast('Signed in. Your wishlist is saved.'); }
+        else say((j && j.message) || 'That code did not work. Please try again.', true);
+      }).catch(function () { b.disabled = false; say('Could not reach the server. Check your connection.', true); });
+    });
+    $('[data-wauth-back]', box).addEventListener('click', function () { codeF.hidden = true; phoneF.hidden = false; say(''); });
+    $('[data-wauth-logout]', box).addEventListener('click', function () {
+      jpost('/api/auth/logout', {}).finally(function () { wishIn = false; try { localStorage.removeItem(LKEY); } catch (e) {} authUi(null); toast('Signed out. This device keeps its own list.'); });
+    });
+  }
+  function initWishlist() { wishLoad(); wishSync(); window.addEventListener('storage', function (e) { if (e.key === WKEY) { wishLoad(); wishSync(); } }); initAuth(); }
 
   /* ------------------------------------------------------------ card variant switching */
   function applyVariant(card, d, sku) {

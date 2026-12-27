@@ -166,7 +166,7 @@ export const ProductCard = ({ f, eager, hidden }: { f: Family; eager?: boolean; 
 export type LayoutProps = {
   title: string
   desc?: string
-  active?: 'home' | 'routine' | 'shop' | 'categories' | 'reviews' | 'best' | 'track' | 'about' | 'blog' | 'contact' | ''
+  active?: 'home' | 'routine' | 'shop' | 'categories' | 'reviews' | 'best' | 'track' | 'about' | 'app' | 'blog' | 'contact' | ''
   hideNav?: boolean
   buybar?: boolean
   image?: string
@@ -193,7 +193,7 @@ const NAV: { id: string; label: string; href?: string; icon: string; open?: stri
 const MENU: [string, string, string][] = [
   ['/shop', 'Shop', 'shop'], ['/categories', 'Categories', 'categories'], ['/routine', '12-Week Routine', 'routine'],
   ['/best-sellers', 'Best Sellers', 'best'], ['/testimonials', 'Reviews', 'reviews'], ['/blogs', 'Journal', 'blog'],
-  ['/about', 'About', 'about'], ['/contact', 'Contact', 'contact'], ['/track-order', 'Track Order', 'track'],
+  ['/app', 'Free Hair App', 'app'], ['/about', 'About', 'about'], ['/contact', 'Contact', 'contact'], ['/track-order', 'Track Order', 'track'],
 ]
 
 export const BottomNav = ({ active }: { active?: string }) => (
@@ -288,6 +288,7 @@ export const Layout = (p: LayoutProps) => {
                 <a href="/best-sellers" aria-current={p.active === 'best' ? 'page' : undefined}>Best Sellers</a>
                 <a href="/testimonials" aria-current={p.active === 'reviews' ? 'page' : undefined}>Reviews</a>
                 <a href="/blogs" aria-current={p.active === 'blog' ? 'page' : undefined}>Journal</a>
+                <a href="/app" aria-current={p.active === 'app' ? 'page' : undefined}>Free App</a>
                 <a href="/about" aria-current={p.active === 'about' ? 'page' : undefined}>About</a>
                 <a href="/contact" aria-current={p.active === 'contact' ? 'page' : undefined}>Contact</a>
                 <a href="/track-order" aria-current={p.active === 'track' ? 'page' : undefined}>Track Order</a>
@@ -338,6 +339,7 @@ export const Layout = (p: LayoutProps) => {
                       <li><a href="/testimonials">Reviews</a></li>
                       <li><a href="/track-order">Track order</a></li>
                       <li><a href="/blogs">Journal</a></li>
+                      <li><a href="/app">Free hair tracker app</a></li>
                       <li><a href="/about">About us</a></li>
                       <li><a href="/faqs">FAQs</a></li>
                     </ul>

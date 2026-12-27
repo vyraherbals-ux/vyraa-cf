@@ -256,6 +256,82 @@ export const Faqs = () => {
   )
 }
 
+/* ------------------------------------------------------------------ Hair Tracker app */
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.vyrahairtracker.track'
+const APP_FAQ: Array<[string, string]> = [
+  ['Is the Vyra Hair Tracker app really free?', 'Yes. The app is free to download and use for everyone. There is no subscription and no purchase is needed to use it.'],
+  ['Do I need to buy Vyra Herbals products to use it?', 'No. The app works for anyone. You can track a routine with any hair oil, shampoo, mask or brand you already use, including Vyra Herbals.'],
+  ['Which phones does the app work on?', 'It is an Android app, available on Google Play. Search for Vyra Hair Tracker or use the Google Play button on this page.'],
+  ['What does the app do?', 'It builds a weekly hair care routine from a few quick questions, sends gentle reminders, lets you mark each wash or oiling day as done or skipped, shows a 90-day calendar and keeps progress photos from five angles so you can compare month by month.'],
+  ['Does the app diagnose hair or scalp problems?', 'No. It is a habit companion, not a medical tool. The Hair Care Score reflects your routine and habits, not a medical diagnosis. For persistent hair loss or scalp conditions please see a doctor or dermatologist.'],
+  ['Why a 90-day tracker?', 'Hair grows about 1.25 cm a month, so changes in thickness and shine take weeks to show. A 90-day view helps you stay consistent long enough to judge any routine fairly.'],
+  ['Are my progress photos public?', 'No. Photos are for your own comparison. Please read the privacy information inside the app and our privacy policy for details on what is stored and how to delete your data.'],
+]
+export const AppPage = () => {
+  const o = runtime().siteOrigin
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'Vyra Hair Tracker', alternateName: 'Vyra Hair Care Tracker', operatingSystem: 'ANDROID', applicationCategory: 'HealthApplication', url: o + '/app', downloadUrl: PLAY_URL, installUrl: PLAY_URL, inLanguage: 'en-IN', isAccessibleForFree: true,
+      description: 'A free hair care routine tracker for everyone. Build a weekly routine, get reminders, follow a 90-day calendar and keep progress photos. Works with any hair care products or brands.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@type': 'Organization', name: 'Vyra Herbals', url: o },
+      featureList: ['Personal weekly hair care routine', 'Gentle reminders for oiling and wash days', '90-day routine calendar', 'Progress photos from five angles', 'Daily streak'] },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: APP_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ]
+  return (
+    <Doc title="Vyra Hair Tracker: Free Hair Care Routine Tracker App for Android" h1="Vyra Hair Tracker, the free hair care routine app" path="/app" ld={ld} active="app"
+      desc="Free Android app to build a weekly hair care routine, get reminders, follow a 90-day calendar and track progress photos. 100% free for everyone, works with any hair care products or brand."
+      intro="100% free for everyone. You do not need to be a Vyra Herbals customer, and it works with any hair oil, shampoo or brand you use.">
+      <div class="app-hero">
+        <div>
+          <p>Hair care works when you stay consistent, and most of us forget. <b>Vyra Hair Tracker</b> turns your routine into a simple plan you can follow for 90 days and gives you your own photos to judge the result.</p>
+          <ul class="app-hero__pills" aria-label="Key facts">
+            <li><Icon n="check" /> Free, no subscription</li>
+            <li><Icon n="check" /> Open to everyone</li>
+            <li><Icon n="check" /> Any products, any brand</li>
+          </ul>
+          <a class="appcard__btn" href={PLAY_URL} target="_blank" rel="noopener" aria-label="Get the Vyra Hair Tracker app on Google Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="#00d2ff" d="M3.6 2.4 13.4 12 3.6 21.6a1.6 1.6 0 0 1-.6-1.3V3.7c0-.5.2-1 .6-1.3Z"/><path fill="#ffd400" d="m17 8.4-3.6 3.6L17 15.600l3.700-2.100c1.100-.6 1.100-2.300 0-2.900L17 8.400Z"/><path fill="#ff3a44" d="m13.400 12 3.600 3.600-11.300 6.500c-.6.300-1.300.3-2.100-.5L13.400 12Z"/><path fill="#00f076" d="M13.400 12 3.600 2.400c.8-.8 1.500-.8 2.100-.5L17 8.400 13.400 12Z"/></svg>
+            <span><small>GET IT ON</small><b>Google Play</b></span>
+          </a>
+        </div>
+      </div>
+
+      <h2>What you can do in the app</h2>
+      <ul class="about-points">
+        <li><Icon n="leaf" /><div><b>Your own weekly routine</b><span>Answer a few quick questions about your hair and scalp. The app suggests how often to oil, wash and use a mask, and spaces the days sensibly.</span></div></li>
+        <li><Icon n="check" /><div><b>Gentle reminders</b><span>Get a nudge on oiling and wash days so the routine does not slip.</span></div></li>
+        <li><Icon n="drop" /><div><b>90-day calendar</b><span>See which days you followed your routine, which you skipped and which were rest days.</span></div></li>
+        <li><Icon n="shield" /><div><b>Progress photos from five angles</b><span>Front, left, right, crown and back, so you can compare your hair month by month with your own photos.</span></div></li>
+        <li><Icon n="check" /><div><b>Daily streak and Hair Care Score</b><span>A habit-based score and streak to keep you motivated. The score reflects your routine, not a medical diagnosis.</span></div></li>
+      </ul>
+
+      <h2>Works with any hair care products or brand</h2>
+      <p>The Vyra Hair Tracker is a routine and progress tracker. It does not lock you to one product. Use it with your usual coconut oil, an onion hair oil, a prescribed shampoo or Vyra Herbals products. The app tracks <i>what you do and when</i>, so you can see whether a routine is working for you after 12 weeks.</p>
+
+      <h2>Who is it for?</h2>
+      <ul>
+        <li>Anyone who keeps forgetting oiling and wash days.</li>
+        <li>People dealing with hair fall, dryness, frizz, breakage or dandruff who want to stay consistent.</li>
+        <li>Anyone who wants honest before and after photos taken the same way each month.</li>
+      </ul>
+
+      <h2>How to get started</h2>
+      <ol>
+        <li>Open the Google Play page on your Android phone and install <b>Vyra Hair Tracker</b>.</li>
+        <li>Answer the quick questions about your hair type, scalp and goal.</li>
+        <li>Pick your routine days and reminder time, then mark each day as done or skipped.</li>
+        <li>Add a progress photo every month and review your 90-day calendar.</li>
+      </ol>
+
+      <h2>Frequently asked questions</h2>
+      <div class="faq-group">
+        {APP_FAQ.map(([q, a]) => (<details class="faq"><summary>{q}</summary><p>{a}</p></details>))}
+      </div>
+
+      <p class="app-note">Looking for the full 12-week plan with products? See the <a href="/routine">Vyra 12-week routine</a> or <a href="/shop">shop herbal hair care</a>. The app itself needs no purchase.</p>
+    </Doc>
+  )
+}
+
 /* ------------------------------------------------------------------ About */
 export const About = () => {
   const o = runtime().siteOrigin

@@ -8,6 +8,7 @@
 # server-side secrets. They are listed at the bottom, still unused, so that
 # nobody has to guess the names later.
 
+# APP_ENV defaults to production in code; set staging here for local runs
 APP_ENV=staging
 SITE_ORIGIN=https://www.vyraherbals.com
 BACKEND_ORIGIN=https://admin.vyraherbals.com
@@ -84,3 +85,11 @@ MESSAGE_CENTRAL_CUSTOMER_ID=   # MessageCentral customer id
 MEDIA_BASE_URL=https://pub-3c8461ef776a4071a429152ccd9cd547.r2.dev
 # NOTE: every non-secret name in this file can also be set from Admin > Settings > Integrations (Supabase site_settings.runtime_config);
 # that value wins over this file. Secrets and APP_ENV can only be set here / in the dashboard.
+
+# Fulfilment on Cloudflare (iCarry booking + WhatsApp order_placed) - see docs/PRODUCTION_SETUP_CLOUDFLARE.md 3.2
+ICARRY_USERNAME=
+ICARRY_KEY=
+ICARRY_ALLOWED_COURIERS=   # default Bluedart,Xpressbees,Delhivery,Amazon ; * = all
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+STAGING_ALLOW_FULFILMENT=  # staging only: true lets a non-production deployment book iCarry

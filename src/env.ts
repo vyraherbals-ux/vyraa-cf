@@ -45,6 +45,8 @@ export type Bindings = {
   ICARRY_BOOK_ON_CREATE?: string
   ICARRY_SELECT_CHEAPEST?: string
   ICARRY_COURIER_PRIORITY?: string
+  /** comma list of courier names auto-booking may use (default Bluedart,Xpressbees,Delhivery,Amazon; `*` = all) */
+  ICARRY_ALLOWED_COURIERS?: string
   ICARRY_MAX_COURIER_ATTEMPTS?: string
   /** Meta WABA Cloud API (secrets: WHATSAPP_ACCESS_TOKEN). Same names as the Vercel admin. */
   MEDIA_BASE_URL?: string
@@ -86,6 +88,42 @@ export type RuntimeCfg = {
 
 const DEFAULT_SITE = 'https://www.vyraherbals.com'
 const DEFAULT_BACKEND = 'https://admin.vyraherbals.com'
+const DEFAULT_SHIPROCKET_BASE = 'https://checkout-api.shiprocket.com'
+
+/**
+ * Built-in defaults for the four non-secret names that used to live in wrangler.jsonc `vars`.
+ * They are NOT in wrangler.jsonc any more, because a `vars` block locks the Cloudflare Pages Variables dashboard.
+ * Anything set in the dashboard (or Admin > Settings for the whitelisted names) wins; an empty value counts as unset.
+ *  - APP_ENV: production. Safe because indexing additionally needs the real www/apex host (pages.dev stays noindex), and
+ *    Preview deployments carry no secrets, so nothing live can happen there. Set APP_ENV=staging on a Preview environment
+ *    that is given real keys.
+ */
+export const ENV_DEFAULTS = {
+  APP_ENV: 'production',
+  SITE_ORIGIN: DEFAULT_SITE,
+  BACKEND_ORIGIN: DEFAULT_BACKEND,
+  SHIPROCKET_CHECKOUT_API_BASE: DEFAULT_SHIPROCKET_BASE,
+  /* Non-secret fulfilment defaults (the values production used so far). Without them a dashboard that only holds the secrets
+   * would silently skip courier booking / WhatsApp. Anything set in the dashboard still wins. */
+  SHIPROCKET_CHECKOUT_ENABLED: 'true',
+  ICARRY_PICKUP_ADDRESS_ID: '1',
+  ICARRY_ORIGIN_PINCODE: '504231',
+  ICARRY_BOOK_ON_CREATE: 'true',
+  ICARRY_SELECT_CHEAPEST: 'true',
+  WHATSAPP_TEMPLATE_ORDER_PLACED: 'order_placed',
+  WHATSAPP_TEMPLATE_LANGUAGE: 'en',
+  META_FASTRR_EVENTS: '1',
+  META_FASTRR_PURCHASE: '1',
+} as const
+
+/** Returns a copy of the bindings with the defaults filled in where the dashboard left a name unset/empty. */
+export function withDefaults(b: Bindings | undefined): Bindings {
+  const out: Record<string, unknown> = { ...(b || {}) }
+  for (const [k, v] of Object.entries(ENV_DEFAULTS)) if (!String(out[k] ?? '').trim()) out[k] = v
+  /* WhatsApp: when the secrets are there and nobody switched it off explicitly, it is on. */
+  if (!String(out.WHATSAPP_ENABLED ?? '').trim() && String(out.WHATSAPP_PHONE_NUMBER_ID ?? '').trim() && String(out.WHATSAPP_ACCESS_TOKEN ?? '').trim()) out.WHATSAPP_ENABLED = 'true'
+  return out as Bindings
+}
 
 const idOf = (v: string | undefined, re: RegExp) => ((v || '').trim().match(re) ? (v || '').trim() : '')
 const clean = (v: string | undefined, d: string) => (v || d).trim().replace(/\/+$/, '')

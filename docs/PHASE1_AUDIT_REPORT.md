@@ -4,7 +4,7 @@
 > true when it was written and several are still true (stock is never
 > decremented; the sub-daily crons are not scheduled). It audits the
 > first-generation prod codebase, which has since been rebuilt - the Next.js
-> app that runs today lives in the prod fork `Kbs-sol/vyra-herbals`. For
+> app that runs today lives in the prod fork `vyraherbals-ux/vyra-herbals`. For
 > the current plan read `docs/00_OBJECTIVE.md` and `docs/01_ARCHITECTURE.md`.
 
 Date: 2026-12-14. Method: read-only. Source review of 3 repos, plus public GET/HEAD requests to
@@ -18,7 +18,7 @@ dashboard or DB I cannot see) / **Broken** / **Action** (needs you).
 
 | Area | Access | Result |
 |---|---|---|
-| Source: `vyraherbals-ux/vyra-herbals` (prod), `Kbs-sol/vyra-herbals` (fork), `Kbs-sol/vyraa` (pages.dev) | cloned read-only | Confirmed |
+| Source: `vyraherbals-ux/vyra-herbals` (prod), `vyraherbals-ux/vyra-herbals` (fork), `vyraherbals-ux/vyraa-cf` (pages.dev) | cloned read-only | Confirmed |
 | Live www.vyraherbals.com (public pages, feed, sitemap, robots) | HTTP GET/HEAD | Confirmed |
 | Live vyraa.pages.dev (HTML, CSS, JS, images) | HTTP GET | Confirmed |
 | Supabase (schema, RLS policies, row data), Vercel env/plan, Cloudflare dashboard | none | **Unverified** |
@@ -254,7 +254,7 @@ route; all backend changes are additive and feature-flagged.
 - **Q3. A staging Supabase project** (and ideally an Easebuzz test key, Shiprocket staging, a Meta test number) so I can run real
   end-to-end tests without touching production.
 - **Q4. WhatsApp COD:** remove it, or keep it and fully wire it to fulfilment?
-- **Q5. Push access:** may I push branches (never `main`) to `Kbs-sol/vyra-herbals`? Until you say yes I keep changes local.
+- **Q5. Push access:** may I push branches (never `main`) to `vyraherbals-ux/vyra-herbals`? Until you say yes I keep changes local.
 - **Q6. In Supabase, please run** the `pg_policies` query in finding 8 and tell me the result.
 - **Q7. Cloudflare:** list any Workers / routes / Page Rules on the zone (I could not see them).
 - **Q8. Meta:** screenshot or export of template approval status for the template names in section 4.

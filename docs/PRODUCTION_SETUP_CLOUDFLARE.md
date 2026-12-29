@@ -1,7 +1,7 @@
-# Production setup - Cloudflare Pages storefront (`Kbs-sol/vyraa`)
+# Production setup - Cloudflare Pages storefront (`vyraherbals-ux/vyraa-cf`)
 
 Step-by-step, from "preview works" to "www.vyraherbals.com is live on this repo".
-Companion guide for the Vercel side: `docs/handoff/05_PRODUCTION_SETUP_VERCEL.md` in `Kbs-sol/vyra-herbal`
+Companion guide for the Vercel side: `docs/handoff/05_PRODUCTION_SETUP_VERCEL.md` in `vyraherbals-ux/vyraa-vr`
 (branch `round9-event-driven`).
 
 **Never paste a real secret into a file, a chat or a GitHub comment.** Every `<...>` below is a placeholder you
@@ -51,7 +51,7 @@ needs your real credentials; nothing here has taken a real payment, booked a rea
 
 | Need | Where | Used for |
 |---|---|---|
-| Cloudflare account with Pages project `vyraa` (Git-connected to `Kbs-sol/vyraa`) | dash.cloudflare.com | storefront |
+| Cloudflare account with Pages project `vyraa-cf` (Git-connected to `vyraherbals-ux/vyraa-cf`) | dash.cloudflare.com | storefront |
 | DNS for `vyraherbals.com` (Cloudflare DNS recommended) | registrar / CF | www + admin records |
 | Supabase **prod** project `obbohecegyagnqufelpx` | supabase.com | source of truth |
 | Shiprocket Checkout (Fastrr) API key + secret (prod) | Shiprocket -> Settings -> API | checkout token + order details |
@@ -66,7 +66,7 @@ needs your real credentials; nothing here has taken a real payment, booked a rea
 
 1. **Never point prod CF at the test project.** `wrangler.jsonc env.production.vars.SUPABASE_URL` is already
    `https://obbohecegyagnqufelpx.supabase.co`; the Preview env uses `https://pqveoplkrcxnpexwafgv.supabase.co`.
-2. Apply the migrations from `Kbs-sol/vyra-herbal` (branch `round9-event-driven`) in the SQL editor, in order:
+2. Apply the migrations from `vyraherbals-ux/vyraa-vr` (branch `round9-event-driven`) in the SQL editor, in order:
    `supabase/migrations/20261214000001_commerce_foundation.sql` then `...0002_cron_schedules.sql` (the second one only
    creates a helper and schedules nothing). Both are idempotent (`create ... if not exists` / `create or replace`).
    Back up first (Dashboard -> Database -> Backups). **Not yet run against prod from this repo.**
@@ -89,13 +89,41 @@ needs your real credentials; nothing here has taken a real payment, booked a rea
 * Framework preset: none. Build command: `npm run build`. Output dir: `dist`. Node 20+.
 * Production branch: **`main`**. Preview branches: everything else (incl. `prod-ready-storefront`).
 
-### 3.2 Non-secret variables = `wrangler.jsonc`
-Pages **ignores plain-text variables typed in the dashboard when a wrangler config exists**; only Secrets come from the
-dashboard. So non-secret values live in `wrangler.jsonc`:
-* `env.production.vars` (branch `main` -> www.vyraherbals.com) - already filled in (see the file).
-* `env.preview.vars` (every other branch) - test Supabase, test pixel `1569572978553879` + `META_TEST_EVENT_CODE`.
+### 3.2 Non-secret variables = defaults in code + the dashboard
+`wrangler.jsonc` deliberately has **no `vars`** (a `vars` block locks the Pages "Variables and Secrets" dashboard).
+Instead `src/env.ts` (`ENV_DEFAULTS` / `withDefaults()`) supplies safe production defaults. A value set in the dashboard
+always wins; an empty dashboard value counts as "unset" and the default applies. So a dashboard that only holds the
+**secrets and ids** below is enough for a fully working production site.
 
-Production values currently committed (confirm the two **[OWNER]** ones on PR #3):
+> **Why this matters (production incident, Dec 2026):** `APP_ENV` was missing in the dashboard, so the Worker ran in
+> *staging* mode: no iCarry booking (`delivery_status = "Staging: shipment skipped"`) and no WhatsApp. `APP_ENV=production`
+> is now a code default. Check `GET /api/health` after every deploy: `env` must be `production` and
+> `bindings.liveFulfilment` / `bindings.waba` must be `true`.
+
+**Fulfilment pipeline (all on Cloudflare, no Vercel needed).** After the order is saved, `ctx.waitUntil` runs in parallel
+(a) stock / coupon / Meta CAPI and (b) iCarry booking then WhatsApp `order_placed`:
+1. estimate -> keep only couriers in `ICARRY_ALLOWED_COURIERS` (default `Bluedart,Xpressbees,Delhivery,Amazon`, `*` = all)
+   -> cheapest (or `ICARRY_COURIER_PRIORITY`) -> book; if none is allowed/serviceable the shipment is saved **Unassigned**
+   (`save_only`) so you can assign a courier in iCarry; nothing is invented.
+2. shipment id / AWB / courier are written back to `orders`.
+3. WhatsApp `order_placed` goes out only when a **real AWB** exists (button `awb` mode) - never `?awb=Pending`. If the AWB
+   appears later (you assign it in iCarry) the `/api/icarry/webhook` sends the message then. Dedupe key `ORDER_PLACED:<id>`.
+4. **Catch-up sweep:** Workers cannot run cron here, so any request to finalize / `/api/orders/info` / `/api/icarry/webhook`
+   also re-books at most one order of the last 48 h that is still without shipment (older than 3 min, not a `test*` coupon,
+   max 3 tries per isolate, throttled to once per 120 s). A transient iCarry outage is therefore healed by the next visitor.
+
+Code defaults (override in the dashboard if needed): `APP_ENV=production`, `SITE_ORIGIN`, `BACKEND_ORIGIN`,
+`SHIPROCKET_CHECKOUT_API_BASE`, `SHIPROCKET_CHECKOUT_ENABLED=true`, `ICARRY_PICKUP_ADDRESS_ID=1`,
+`ICARRY_ORIGIN_PINCODE=504231`, `ICARRY_BOOK_ON_CREATE=true`, `ICARRY_SELECT_CHEAPEST=true`,
+`WHATSAPP_TEMPLATE_ORDER_PLACED=order_placed`, `WHATSAPP_TEMPLATE_LANGUAGE=en`, `META_FASTRR_EVENTS=1`, `META_FASTRR_PURCHASE=1`.
+`WHATSAPP_ENABLED` turns on automatically when `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN` are both present.
+
+**Minimum the dashboard must hold** (names only): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
+`SHIPROCKET_API_KEY`, `SHIPROCKET_API_SECRET`, `ICARRY_USERNAME`, `ICARRY_KEY`, `WHATSAPP_ACCESS_TOKEN`,
+`WHATSAPP_PHONE_NUMBER_ID`, `META_PIXEL_ID`, `META_CAPI_TOKEN`, `GA4_ID`, `CLARITY_ID`, `MESSAGE_CENTRAL_KEY`,
+`MESSAGE_CENTRAL_CUSTOMER_ID`; strongly recommended: `SHIPROCKET_WEBHOOK_TOKEN` (empty = the webhook accepts anyone).
+
+Reference values (all of these are the code defaults or dashboard values; none is committed in `wrangler.jsonc` any more):
 
 | Var | Prod value | Note |
 |---|---|---|
@@ -107,7 +135,7 @@ Production values currently committed (confirm the two **[OWNER]** ones on PR #3
 | `GA4_ID`, `CLARITY_ID` | `G-K0F7N513MS`, `y3av3vsjqk` | |
 | `SHIPROCKET_CHECKOUT_API_BASE` | `https://checkout-api.shiprocket.com` | staging is `https://fastrr-api-dev.pickrr.com` |
 | `SHIPROCKET_CHECKOUT_ENABLED` | `true` | `false` = WhatsApp-ordering fallback |
-| `WHATSAPP_ENABLED` | `true` | kill switch |
+| `WHATSAPP_ENABLED` | auto `true` with WA secrets | kill switch (`false` forces off) |
 | `WHATSAPP_TEMPLATE_ORDER_PLACED` / `_LANGUAGE` | `order_placed` / `en` | must match the approved template |
 | `ICARRY_PICKUP_ADDRESS_ID` | `1` **[OWNER: confirm]** | iCarry -> Settings -> Pickup addresses |
 | `ICARRY_ORIGIN_PINCODE` | `504231` | Mandamarri |
@@ -120,7 +148,7 @@ Optional (add to `env.production.vars` only if you need them): `ICARRY_SELECT_CH
 
 > **Round 10:** most of the non-secret names in this table can now be changed **without a redeploy** in Admin -> Settings -> Integrations (stored in Supabase `site_settings.runtime_config`, read by this Worker with a 20 s memory + 60 s edge cache). See section 13. Secrets and `APP_ENV` can never be set that way.
 
-### 3.3 Secrets (dashboard -> Pages -> vyraa -> Settings -> Variables and Secrets -> **Production** -> Add -> *Encrypt*)
+### 3.3 Secrets (dashboard -> Pages -> vyraa-cf -> Settings -> Variables and Secrets -> **Production** -> Add -> *Encrypt*)
 
 Do it for **Production** and (with test/staging values) **Preview**. Names only:
 
@@ -138,7 +166,7 @@ WHATSAPP_PHONE_NUMBER_ID     numeric id (not a secret, but keep it with the toke
 ```
 
 Bulk alternative (a local file you delete afterwards, never committed):
-`npx wrangler pages secret bulk secrets.json --project-name vyraa` with `{"NAME":"value",...}`.
+`npx wrangler pages secret bulk secrets.json --project-name vyraa-cf` with `{"NAME":"value",...}`.
 
 Staging-only escape hatches (Preview env, leave unset in Production):
 `STAGING_ALLOW_FULFILMENT=true` (lets preview book iCarry), `WHATSAPP_TEST_ALLOWLIST=9876543210,...` (the only numbers a

@@ -50,7 +50,7 @@ export function llmsTxt(o: string): string {
   L.push('## Support', '')
   L.push(`- WhatsApp: ${site.phone}`, `- Email: ${site.email}`, `- Hours: ${pol.hours}`, '')
   L.push('## Key pages', '')
-  ;[['Home', '/'], ['Shop', '/shop'], ['12-week routine', '/routine'], ['Best sellers', '/best-sellers'], ['Reviews', '/testimonials'], ['FAQs', '/faqs'], ['Journal', '/blogs'], ['About', '/about'], ['Contact', '/contact'], ['Sitemap', '/sitemap.xml'], ['Product feed', '/feed.xml']].forEach(([n, u]) => L.push(`- ${n}: ${o}${u}`))
+  ;[['Home', '/'], ['Shop', '/shop'], ['12-week routine', '/routine'], ['Best sellers', '/best-sellers'], ['Reviews', '/testimonials'], ['FAQs', '/faqs'], ['Journal', '/blogs'], ['Free Hair Tracker app (Android)', '/app'], ['About', '/about'], ['Contact', '/contact'], ['Sitemap', '/sitemap.xml'], ['Product feed', '/feed.xml']].forEach(([n, u]) => L.push(`- ${n}: ${o}${u}`))
   L.push('', '## Entity clarity', '')
   L.push(`- Brand: Vyra Herbals (also written "Vyra"), independent, founder-led, based in ${pol.regionLabel}.`)
   L.push('- Category: herbal / botanical hair care (handmade, small batch, sulphate-free, paraben-free).')

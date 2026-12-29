@@ -39,7 +39,7 @@ async function sendTemplate(env: Bindings, to: string, name: string, body: Array
   if (button.length) components.push({ type: 'button', sub_type: 'url', index: '0', parameters: button.map((v) => ({ type: 'text', text: String(v ?? '').trim() || '-' })) })
   let err = 'unknown WhatsApp error', code: number | undefined
   for (let i = 0; i < langs.length; i++) {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10_000)
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8_000)
     try {
       const r = await fetch(url, { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template', template: { name, language: { code: langs[i] }, components } }) })
       const j: any = await r.json().catch(() => ({}))

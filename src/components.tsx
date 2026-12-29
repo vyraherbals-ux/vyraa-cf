@@ -28,6 +28,7 @@ const P: Record<string, string> = {
   leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 10-9"/>',
   shield: '<path d="M12 3 5 6v5.5c0 4.3 2.9 7.4 7 9.5 4.1-2.1 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
   drop: '<path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.700 12 3.500 12 3.500Z"/>',
+  user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.800 20c.8-4 3.700-6 7.200-6s6.400 2 7.200 6"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10Z"/>',
   chat: '<path d="M4 5h16v11H9l-5 4V5Z"/>',
   insta: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6"/>',
@@ -166,7 +167,7 @@ export const ProductCard = ({ f, eager, hidden }: { f: Family; eager?: boolean; 
 export type LayoutProps = {
   title: string
   desc?: string
-  active?: 'home' | 'routine' | 'shop' | 'categories' | 'reviews' | 'best' | 'track' | 'about' | 'blog' | 'contact' | ''
+  active?: 'home' | 'routine' | 'shop' | 'categories' | 'reviews' | 'best' | 'track' | 'about' | 'app' | 'blog' | 'contact' | ''
   hideNav?: boolean
   buybar?: boolean
   image?: string
@@ -193,7 +194,7 @@ const NAV: { id: string; label: string; href?: string; icon: string; open?: stri
 const MENU: [string, string, string][] = [
   ['/shop', 'Shop', 'shop'], ['/categories', 'Categories', 'categories'], ['/routine', '12-Week Routine', 'routine'],
   ['/best-sellers', 'Best Sellers', 'best'], ['/testimonials', 'Reviews', 'reviews'], ['/blogs', 'Journal', 'blog'],
-  ['/about', 'About', 'about'], ['/contact', 'Contact', 'contact'], ['/track-order', 'Track Order', 'track'],
+  ['/app', 'Free Hair App', 'app'], ['/about', 'About', 'about'], ['/contact', 'Contact', 'contact'], ['/track-order', 'Track Order', 'track'],
 ]
 
 export const BottomNav = ({ active }: { active?: string }) => (
@@ -248,6 +249,8 @@ export const Layout = (p: LayoutProps) => {
           <title>{p.title}</title>
           <meta name="description" content={desc} />
           <meta name="theme-color" content="#f8f4ec" />
+          <meta name="author" content="VJ" />
+          <meta name="developer" content="VJ" />
           <meta name="robots" content={rt.indexable ? (p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large') : 'noindex, nofollow'} />
           {rt.indexable && !p.noCanonical && !p.noindex ? <link rel="canonical" href={canonical} /> : null}
           <meta property="og:title" content={p.title} />
@@ -288,11 +291,16 @@ export const Layout = (p: LayoutProps) => {
                 <a href="/best-sellers" aria-current={p.active === 'best' ? 'page' : undefined}>Best Sellers</a>
                 <a href="/testimonials" aria-current={p.active === 'reviews' ? 'page' : undefined}>Reviews</a>
                 <a href="/blogs" aria-current={p.active === 'blog' ? 'page' : undefined}>Journal</a>
+                <a href="/app" aria-current={p.active === 'app' ? 'page' : undefined}>Free App</a>
                 <a href="/about" aria-current={p.active === 'about' ? 'page' : undefined}>About</a>
                 <a href="/contact" aria-current={p.active === 'contact' ? 'page' : undefined}>Contact</a>
                 <a href="/track-order" aria-current={p.active === 'track' ? 'page' : undefined}>Track Order</a>
               </nav>
               <div class="hdr-actions">
+                <a class="icon-btn" href="/account" id="acct-link" aria-label="Account and sign in (optional)">
+                  <Icon n="user" />
+                  <span class="dot" id="acct-dot" hidden></span>
+                </a>
                 <a class="icon-btn" href="/wishlist" id="wish-link" aria-label="Wishlist">
                   <Icon n="heart" />
                   <span class="badge" id="wish-count" aria-live="polite" hidden>0</span>
@@ -338,6 +346,7 @@ export const Layout = (p: LayoutProps) => {
                       <li><a href="/testimonials">Reviews</a></li>
                       <li><a href="/track-order">Track order</a></li>
                       <li><a href="/blogs">Journal</a></li>
+                      <li><a href="/app">Free hair tracker app</a></li>
                       <li><a href="/about">About us</a></li>
                       <li><a href="/faqs">FAQs</a></li>
                     </ul>
@@ -361,7 +370,7 @@ export const Layout = (p: LayoutProps) => {
                 </div>
               </div>
               <div class="footer__legal">
-                <span>{'\u00A9'} 2026 VyraHerbals. All rights reserved.</span>
+                <span>{'\u00A9'} 2026 VyraHerbals. All rights reserved. <a class="footer__credit" href="/humans.txt" rel="author" title="Website developed by VJ"><span aria-hidden="true">&lt;/&gt;</span> Developed by VJ</a></span>
                 <span><a href="/privacy-policy">Privacy</a> {'\u00B7'} <a href="/terms-conditions">Terms</a> {'\u00B7'} <a href="/shipping-policy">Shipping</a> {'\u00B7'} <a href="/refund-policy">Refunds</a></span>
               </div>
             </div>

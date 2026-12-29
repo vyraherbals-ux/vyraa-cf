@@ -31,20 +31,6 @@ export const Home = () => {
         { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Vyra Herbals', url: runtime().siteOrigin + '/', inLanguage: 'en-IN', potentialAction: { '@type': 'SearchAction', target: runtime().siteOrigin + '/search?q={search_term_string}', 'query-input': 'required name=search_term_string' } },
       ]}
     >
-      {/* 1. Category circular rail (compact with images like Avimee reference) */}
-      <section class="cats-mini wrap" aria-label="Shop by category">
-        <div class="cats-mini__rail">
-          {categories.map((c) => (
-            <a class="cat-item" href={`/category/${c.slug}`}>
-              <div class="cat-item__avatar">
-                <img src={c.image} alt={c.name} width="52" height="52" loading="eager" />
-              </div>
-              <span class="cat-item__title">{c.name}</span>
-            </a>
-          ))}
-        </div>
-      </section>
-
       {/* 2. Hero Section: Unified Interactive Before/After Proof & Combo Routine Console */}
       <section class="hero-unified wrap" aria-labelledby="hero-title">
         <div class="hero-unified__head">
@@ -132,6 +118,21 @@ export const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* 3. Category circular rail: below the hero so the buy button stays above the fold */}
+      <section class="cats-mini wrap" aria-label="Shop by category">
+        <div class="cats-mini__rail">
+          {categories.map((c) => (
+            <a class="cat-item" href={`/category/${c.slug}`}>
+              <div class="cat-item__avatar">
+                <img src={c.image} alt={c.name} width="52" height="52" loading="eager" />
+              </div>
+              <span class="cat-item__title">{c.name}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
 
       {/* 2b. social proof strip (verified figures only) */}
       <section class="trustbar wrap" aria-label="Why customers trust Vyra">
@@ -307,7 +308,7 @@ export const Home = () => {
         <div class="wrap">
           <div class="appcard">
             <div class="appcard__text">
-              <div class="eyebrow">Free app for Vyra customers</div>
+              <div class="eyebrow">Free app for everyone</div>
               <h2 class="h2" id="app-title">Stay on track for 12 weeks</h2>
               <p class="appcard__lead">Results come from steady use. The Vyra Hair Tracker app helps you stick with your routine and see your own progress.</p>
               <ul class="appcard__list">
@@ -317,6 +318,7 @@ export const Home = () => {
                 <li><Icon n="check" /><span><b>Progress photos</b> from five angles, to compare your hair month by month</span></li>
                 <li><Icon n="check" /><span><b>Daily streak</b> to keep you motivated</span></li>
               </ul>
+              <p class="appcard__free">100% free. You do not need to buy anything, and it works with any hair care products or brand.</p>
               <a class="appcard__btn" href="https://play.google.com/store/apps/details?id=com.vyrahairtracker.track" target="_blank" rel="noopener" aria-label="Get the Vyra Hair Tracker app on Google Play">
                 <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="#00d2ff" d="M3.6 2.4 13.4 12 3.6 21.6a1.6 1.6 0 0 1-.6-1.3V3.7c0-.5.2-1 .6-1.3Z"/><path fill="#ffd400" d="m17 8.4-3.6 3.6L17 15.600l3.700-2.100c1.100-.6 1.100-2.300 0-2.900L17 8.400Z"/><path fill="#ff3a44" d="m13.400 12 3.600 3.600-11.300 6.500c-.6.300-1.300.3-2.100-.5L13.400 12Z"/><path fill="#00f076" d="M13.400 12 3.600 2.400c.8-.8 1.500-.8 2.100-.5L17 8.400 13.400 12Z"/></svg>
                 <span><small>GET IT ON</small><b>Google Play</b></span>

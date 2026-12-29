@@ -1,5 +1,6 @@
+/* Vyra Herbals storefront. Developed by VJ. */
 import { Hono } from 'hono'
-import { setRuntime, runtime, type Bindings } from './env'
+import { setRuntime, runtime, withDefaults, type Bindings } from './env'
 import { withSettings } from './lib/settings'
 import { loadSocial } from './lib/social'
 import { loadRatings } from './lib/ratings'
@@ -10,14 +11,15 @@ import { robotsTxt, sitemapXml, feedXml } from './seo'
 import { ReturnPage, OrderPlaced, PaymentFailed } from './pages/checkout'
 import { Home } from './pages/home'
 import { ProductPage, NotFound } from './pages/product'
-import { Shop, CategoryPage, CategoriesPage, ConcernsPage, ConcernPage, Search, BestSellers, ReviewsPage, TrackOrder, WishlistPage } from './pages/lists'
-import { PrivacyPolicy, Terms, ShippingPolicy, RefundPolicy, Faqs, RoutinePage, About, Contact, BlogList, BlogPost, blogBySlug } from './pages/content'
+import { Shop, CategoryPage, CategoriesPage, ConcernsPage, ConcernPage, Search, BestSellers, ReviewsPage, TrackOrder, WishlistPage, AccountPage } from './pages/lists'
+import { PrivacyPolicy, Terms, ShippingPolicy, RefundPolicy, Faqs, RoutinePage, About, AppPage, Contact, BlogList, BlogPost, blogBySlug } from './pages/content'
 import { familyOfSlug, productBySlug, categoryBySlug, concernBySlug, site, type SortKey } from './lib/catalog'
 
 const app = new Hono<{ Bindings: Bindings }>()
 
 /* Per-request runtime config + environment safety headers */
 app.use('*', async (c, next) => {
+  c.env = withDefaults(c.env)
   if (!/^\/static\//.test(new URL(c.req.url).pathname)) { const eff = await withSettings(c.env, new URL(c.req.url).origin); if (eff && eff !== c.env) c.env = eff }
   const rt = setRuntime(c.env, new URL(c.req.url))
   if (c.req.method === 'GET' && !/^\/static\//.test(rt.path) && !/\.[a-z0-9]+$/i.test(rt.path)) { const o = new URL(c.req.url).origin; await Promise.all([loadSocial(c.env as any, o), loadRatings(c.env as any, o)]) }
@@ -61,6 +63,7 @@ app.use('*', async (c, next) => {
 })
 
 /* Machine-readable endpoints (edge cached; never empty on failure) */
+app.get('/humans.txt', (c) => c.text('/* TEAM */\nDeveloper: VJ\nRole: design, engineering and the order pipeline of this storefront\n\n/* SITE */\nStack: Hono, Cloudflare Pages, Supabase, Shiprocket Checkout, iCarry, Meta WhatsApp Cloud API\nDeveloped by VJ\n', 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }))
 app.get('/robots.txt', (c) => c.text(robotsTxt(runtime()), 200, { 'Cache-Control': 'public, max-age=300, s-maxage=3600' }))
 app.get('/sitemap.xml', (c) => {
   const rt = runtime()
@@ -112,9 +115,11 @@ app.get('/llms.txt', (c) => c.text(llmsTxt(runtime().siteOrigin), 200, { 'Conten
 app.get('/ai.txt', (c) => c.text(aiTxt, 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400' }))
 app.get('/track-order', (c) => c.html(<TrackOrder />))
 app.get('/wishlist', (c) => c.html(<WishlistPage />))
+app.get('/account', (c) => c.html(<AccountPage />))
 
 /* Content + legal pages (server-rendered, static data, edge cached) */
 app.get('/about', (c) => c.html(<About />))
+app.get('/app', (c) => c.html(<AppPage />))
 app.get('/routine', (c) => c.html(<RoutinePage />))
 app.get('/faqs', (c) => c.html(<Faqs />))
 app.get('/faq', (c) => c.redirect('/faqs', 301))

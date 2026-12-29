@@ -1,6 +1,7 @@
 /* Vyra Herbals - front-end behaviour (no dependencies) */
 (function () {
   'use strict';
+  try { console.log('%c</> %cDeveloped by VJ %c| Vyra Herbals storefront', 'color:#2d7a3a;font-weight:700', 'color:#1b281e;font-weight:700', 'color:#667064'); } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var DATA = { items: {}, families: [], whatsapp: '', checkoutUrl: '' };
@@ -220,6 +221,7 @@
     wishSave(); wishSync();
   }
   function authUi(who) {
+    var dot = $('#acct-dot'); if (dot) dot.hidden = !who;
     var box = $('#wish-auth'); if (!box) return;
     var out = $('[data-wauth=out]', box), inn = $('[data-wauth=in]', box), sub = $('#wish-sub');
     box.hidden = false; out.hidden = !!who; inn.hidden = !who;
@@ -242,7 +244,7 @@
     if (localStorage.getItem(LKEY)) resume();
     if (!box) return;
     fetch('/api/auth/status').then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.otp) { if (!wishIn) box.hidden = true; return; }
+      if (!j || !j.otp) { if (!wishIn) box.hidden = true; var off = $('#acct-off'); if (off && !wishIn) off.hidden = false; return; }
       if (!wishIn) authUi(null);
     }).catch(function () { box.hidden = true; });
     var phoneF = $('[data-wauth-phone]', box), codeF = $('[data-wauth-code]', box), msg = $('[data-wauth-msg]', box), vid = '', mobile = '';
@@ -707,5 +709,11 @@
     });
   }
 
-  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters();
+  function initHeroFab() {
+    var buy = document.querySelector(".unit-combo__actions"), fab = document.querySelector(".wa-fab");
+    if (!buy || !fab || !("IntersectionObserver" in window) || !window.matchMedia("(max-width: 879px)").matches) return;
+    new IntersectionObserver(function (en) { fab.classList.toggle("wa-fab--hide", en[0].isIntersecting); }, { threshold: 0.01 }).observe(buy);
+  }
+
+  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
 })();

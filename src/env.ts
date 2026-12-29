@@ -97,25 +97,26 @@ const DEFAULT_SHIPROCKET_BASE = 'https://checkout-api.shiprocket.com'
  *  - APP_ENV: production. Safe because indexing additionally needs the real www/apex host (pages.dev stays noindex), and
  *    Preview deployments carry no secrets, so nothing live can happen there. Set APP_ENV=staging on a Preview environment
  *    that is given real keys.
- 
-export const ENV_DEFAULTS = {
-  APP_ENV: 'production',
-  SITE_ORIGIN: DEFAULT_SITE,
-  BACKEND_ORIGIN: DEFAULT_BACKEND,
-  SHIPROCKET_CHECKOUT_API_BASE: DEFAULT_SHIPROCKET_BASE,
-  /* Non-secret fulfilment defaults (the values production used so far). Without them a dashboard that only holds the secrets
-   * would silently skip courier booking / WhatsApp. Anything set in the dashboard still wins. */
-  SHIPROCKET_CHECKOUT_ENABLED: 'true',
-  ICARRY_PICKUP_ADDRESS_ID: '1',
-  ICARRY_ORIGIN_PINCODE: '504231',
-  ICARRY_BOOK_ON_CREATE: 'true',
-  ICARRY_SELECT_CHEAPEST: 'true',
-  WHATSAPP_TEMPLATE_ORDER_PLACED: 'order_placed',
-  WHATSAPP_TEMPLATE_LANGUAGE: 'en',
-  META_FASTRR_EVENTS: '1',
-  META_FASTRR_PURCHASE: '1',
-} as const
-*/
+ */
+
+// export const ENV_DEFAULTS = {
+//   APP_ENV: 'production',
+//   SITE_ORIGIN: DEFAULT_SITE,
+//   BACKEND_ORIGIN: DEFAULT_BACKEND,
+//   SHIPROCKET_CHECKOUT_API_BASE: DEFAULT_SHIPROCKET_BASE,
+//   /* Non-secret fulfilment defaults (the values production used so far). Without them a dashboard that only holds the secrets
+//    * would silently skip courier booking / WhatsApp. Anything set in the dashboard still wins. */
+//   SHIPROCKET_CHECKOUT_ENABLED: 'true',
+//   ICARRY_PICKUP_ADDRESS_ID: '1',
+//   ICARRY_ORIGIN_PINCODE: '504231',
+//   ICARRY_BOOK_ON_CREATE: 'true',
+//   ICARRY_SELECT_CHEAPEST: 'true',
+//   WHATSAPP_TEMPLATE_ORDER_PLACED: 'order_placed',
+//   WHATSAPP_TEMPLATE_LANGUAGE: 'en',
+//   META_FASTRR_EVENTS: '1',
+//   META_FASTRR_PURCHASE: '1',
+// } as const
+
 
 /** Returns a copy of the bindings with the defaults filled in where the dashboard left a name unset/empty. */
 export function withDefaults(b: Bindings | undefined): Bindings {

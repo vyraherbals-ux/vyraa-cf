@@ -125,6 +125,9 @@ const VariantSelect = ({ f, cur }: { f: Family; cur: Variant }) => {
   )
 }
 
+/* 480w variant for cards (full 900w stays for the product page / zoom) */
+const smallSet = (u: string) => (/^\/static\/img\/p\/[^/]+\.webp$/.test(u) ? `${u.replace('/img/p/', '/img/p/s/')} 480w, ${u} 900w` : undefined)
+
 export const ProductCard = ({ f, eager, hidden }: { f: Family; eager?: boolean; hidden?: boolean }) => {
   const cur = f.def
   const sp = cur.product
@@ -135,7 +138,7 @@ export const ProductCard = ({ f, eager, hidden }: { f: Family; eager?: boolean; 
   return (
     <article class="pcard" data-fid={f.id} data-cat={f.category} hidden={hidden}>
       <a class="pcard__media" href={href} data-role="link" aria-label={f.title}>
-        <img src={sp.images[0]} alt={`${f.title} - ${sp.name}`} width="480" height="480" loading={eager ? 'eager' : 'lazy'} decoding="async" data-role="img" />
+        <img src={sp.images[0]} srcset={smallSet(sp.images[0])} sizes="(min-width: 880px) 280px, 46vw" alt={`${f.title} - ${sp.name}`} width="480" height="480" loading={eager ? 'eager' : 'lazy'} decoding="async" data-role="img" />
         {pill && <span class={`pcard__pill pcard__pill--${pill.kind}`} data-role="pill" data-kind={pill.kind}>{pill.text}</span>}
       </a>
       <button type="button" class="wish-btn" data-wish={cur.slug} data-role="wish" aria-pressed="false" aria-label="Save to wishlist"><Icon n="heart" /></button>
@@ -268,7 +271,7 @@ export const Layout = (p: LayoutProps) => {
           <link rel="icon" href="/static/img/brand/logo.webp" />
           {p.head}
           <link rel="preload" href="/static/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin="" />
-          <link rel="stylesheet" href="/static/style.css?v=17" />
+          <link rel="stylesheet" href="/static/style.css?v=19" />
           {p.ld ? <script type="application/ld+json">{json(p.ld)}</script> : null}
         </head>
         <body class={`${p.hideNav ? '' : 'has-bottom-nav'}${p.buybar ? ' has-buybar' : ''}`}>
@@ -370,7 +373,7 @@ export const Layout = (p: LayoutProps) => {
                 </div>
               </div>
               <div class="footer__legal">
-                <span>{'\u00A9'} 2026 VyraHerbals. All rights reserved. <a class="footer__credit" href="/humans.txt" rel="author" title="Website developed by VJ"><span aria-hidden="true">&lt;/&gt;</span> Developed by VJ</a></span>
+                <span>{'\u00A9'} 2026 VyraHerbals. All rights reserved. <a class="footer__credit" href={`mailto:surisetti.dev@gmail.com?subject=${encodeURIComponent('Website development enquiry (seen on vyraherbals.com)')}&body=${encodeURIComponent('Hi VJ,\n\nI came across your work on the Vyra Herbals website (vyraherbals.com) and would like to talk about a project.\n\nName:\nWhat I need built:\nTimeline / budget:\n\nThanks!')}`} rel="author" title="Developed by VJ - click to email about a project"><span aria-hidden="true">&lt;/&gt;</span> Developed by VJ</a></span>
                 <span><a href="/privacy-policy">Privacy</a> {'\u00B7'} <a href="/terms-conditions">Terms</a> {'\u00B7'} <a href="/shipping-policy">Shipping</a> {'\u00B7'} <a href="/refund-policy">Refunds</a></span>
               </div>
             </div>
@@ -439,7 +442,7 @@ export const Layout = (p: LayoutProps) => {
             <script id="vyra-analytics" type="application/json">{json(rt.analytics)}</script>
           ) : null}
           <script src="/static/analytics.js?v=4" defer />
-          <script src="/static/app.js?v=20" defer />
+          <script src="/static/app.js?v=25" defer />
           <script src="/static/checkout.js?v=13" defer />
         </body>
       </html>

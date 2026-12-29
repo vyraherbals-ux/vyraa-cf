@@ -23,7 +23,7 @@ export const Home = () => {
       title="Herbal Hair Oil, Shampoo & Kits for Hair Fall | Vyra Herbals"
       desc="100% natural, handmade herbal hair oil, shampoo and kits for hair fall, growth and dandruff. Follow the 12-week routine. Free shipping across India."
       active="home"
-      head={<><link rel="preload" as="image" type="image/avif" imagesrcset="/static/img/hero/hero-ba-1-360.avif 360w, /static/img/hero/hero-ba-1-520.avif 520w, /static/img/hero/hero-ba-1-760.avif 760w, /static/img/hero/hero-ba-1-1040.avif 1040w" imagesizes="(min-width: 880px) 280px, 46vw" fetchpriority="high" /><link rel="preload" as="image" type="image/avif" imagesrcset="/static/img/hero/hero-ba-2-360.avif 360w, /static/img/hero/hero-ba-2-520.avif 520w, /static/img/hero/hero-ba-2-760.avif 760w, /static/img/hero/hero-ba-2-1040.avif 1040w" imagesizes="(min-width: 880px) 280px, 46vw" fetchpriority="high" /></>}
+      head={<><link rel="preload" as="image" type="image/avif" imagesrcset="/static/img/hero/hero-ba-1-360.avif 360w, /static/img/hero/hero-ba-1-520.avif 520w, /static/img/hero/hero-ba-1-760.avif 760w, /static/img/hero/hero-ba-1-1040.avif 1040w" imagesizes="(min-width: 880px) 280px, 46vw" fetchpriority="high" /><link rel="preload" as="image" type="image/avif" imagesrcset="/static/img/hero/hero-ba-2-360.avif 360w, /static/img/hero/hero-ba-2-520.avif 520w, /static/img/hero/hero-ba-2-760.avif 760w, /static/img/hero/hero-ba-2-1040.avif 1040w" imagesizes="(min-width: 880px) 280px, 46vw" fetchpriority="high" /><link rel="preload" as="image" type="image/avif" imagesrcset="/static/img/hero/kit-hero-480.avif 480w, /static/img/hero/kit-hero-720.avif 720w, /static/img/hero/kit-hero-900.avif 900w" imagesizes="(min-width: 880px) 440px, 92vw" fetchpriority="high" /></>}
       ld={[
         { '@context': 'https://schema.org', '@type': 'Organization', name: 'Vyra Herbals', url: runtime().siteOrigin + '/', logo: runtime().siteOrigin + '/static/img/brand/logo.webp', sameAs: [site.instagram, site.youtube].filter(Boolean),
           contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', telephone: site.phone, email: site.email, areaServed: 'IN', availableLanguage: ['en', 'hi', 'te'] },
@@ -31,6 +31,20 @@ export const Home = () => {
         { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Vyra Herbals', url: runtime().siteOrigin + '/', inLanguage: 'en-IN', potentialAction: { '@type': 'SearchAction', target: runtime().siteOrigin + '/search?q={search_term_string}', 'query-input': 'required name=search_term_string' } },
       ]}
     >
+      {/* 1. Category circular rail (kept above the hero, as originally designed) */}
+      <section class="cats-mini wrap" aria-label="Shop by category">
+        <div class="cats-mini__rail">
+          {categories.map((c) => (
+            <a class="cat-item" href={`/category/${c.slug}`}>
+              <div class="cat-item__avatar">
+                <img src={c.image} alt={c.name} width="52" height="52" loading="eager" />
+              </div>
+              <span class="cat-item__title">{c.name}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
       {/* 2. Hero Section: Unified Interactive Before/After Proof & Combo Routine Console */}
       <section class="hero-unified wrap" aria-labelledby="hero-title">
         <div class="hero-unified__head">
@@ -119,19 +133,6 @@ export const Home = () => {
         </div>
       </section>
 
-      {/* 3. Category circular rail: below the hero so the buy button stays above the fold */}
-      <section class="cats-mini wrap" aria-label="Shop by category">
-        <div class="cats-mini__rail">
-          {categories.map((c) => (
-            <a class="cat-item" href={`/category/${c.slug}`}>
-              <div class="cat-item__avatar">
-                <img src={c.image} alt={c.name} width="52" height="52" loading="eager" />
-              </div>
-              <span class="cat-item__title">{c.name}</span>
-            </a>
-          ))}
-        </div>
-      </section>
 
 
       {/* 2b. social proof strip (verified figures only) */}

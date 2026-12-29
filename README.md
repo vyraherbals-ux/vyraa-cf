@@ -10,7 +10,7 @@ payment itself happens inside Shiprocket's hosted checkout.
 ## Production setup (start here to go live)
 
 * Cloudflare storefront guide (env, secrets, DNS, Shiprocket, iCarry, Meta, cutover, rollback): [`docs/PRODUCTION_SETUP_CLOUDFLARE.md`](docs/PRODUCTION_SETUP_CLOUDFLARE.md)
-* Vercel / Supabase / WABA / cron guide: `docs/handoff/05_PRODUCTION_SETUP_VERCEL.md` in `Kbs-sol/vyra-herbal` (branch `round9-event-driven`)
+* Vercel / Supabase / WABA / cron guide: `docs/handoff/05_PRODUCTION_SETUP_VERCEL.md` in `vyraherbals-ux/vyraa-vr` (branch `round9-event-driven`)
 * Order flow (Round 9): on a new order the Worker saves it as `Pending Sync`, then inside `ctx.waitUntil` applies stock, books iCarry, sends the WhatsApp `order_placed` and the Meta Purchase, and marks it `Booked`. Vercel's 10-minute cron only finishes what that invocation could not.
 
 ## What this website is for
@@ -38,7 +38,7 @@ never stranded.
 | Piece | Status |
 |---|---|
 | This repo, deployed as a Pages preview | **Live** at `prod-ready-storefront.vyraa.pages.dev`, staging mode (`noindex`, no sitemap, no feed) |
-| `www.vyraherbals.com` | Still served by the **Next.js app** from the prod fork `Kbs-sol/vyra-herbals`. Shiprocket checkout is working |
+| `www.vyraherbals.com` | Served by this Cloudflare Worker since the cutover (the old Next.js site lived in `vyraherbals-ux/vyra-herbals`). Shiprocket checkout is working |
 | `admin.vyraherbals.com` | **No DNS record.** The Vercel admin/WABA host has not been deployed |
 | Commerce on Cloudflare (Shiprocket session, order writes) | **Target**, not built yet - see `docs/01_ARCHITECTURE.md` section 13 |
 
@@ -119,8 +119,10 @@ see `docs/07_INTEGRATIONS_OPS.md` section 7 for the Fastrr / dedup policy), `SUP
 `site_settings.runtime_config` and read by this Worker (20 s memory + 60 s edge cache). Secrets and `APP_ENV` are never read from there.
 Images are served from Cloudflare R2 via `MEDIA_BASE_URL`. See `docs/PRODUCTION_SETUP_CLOUDFLARE.md` section 13 (settings, R2, OTP, Fastrr colours, cutover).
 
-**Pages quirk:** with a `wrangler.jsonc` present, Cloudflare Pages ignores dashboard *plain-text* variables
-(secrets still apply). Non-secret preview values are therefore declared in `wrangler.jsonc` -> `env.preview.vars`.
+**Configuration model:** `wrangler.jsonc` has no `vars` (so the Pages dashboard stays editable). Safe production defaults
+(`APP_ENV=production`, fulfilment, WhatsApp template names ...) live in `src/env.ts`; dashboard values win.
+Fulfilment (iCarry booking with `ICARRY_ALLOWED_COURIERS` + cheapest, AWB saved to `orders`, WhatsApp `order_placed` with the real
+tracking link) runs entirely in this Worker via `ctx.waitUntil`, plus a lazy catch-up sweep. See `docs/PRODUCTION_SETUP_CLOUDFLARE.md` 3.2.
 `GET /api/health` returns presence booleans (never values) so you can see what a deployment really received.
 
 **Standalone checkout:** `/api/shiprocket/*`, `/api/coupon/validate`, `/api/orders/info`, `/api/shipping/track` run on
@@ -175,3 +177,7 @@ Telangana, India.
 Cloudflare Pages Git integration on the owner's account builds the
 `prod-ready-storefront` branch. Deployments happen through that integration,
 not from this repo or from a sandbox. `main` is not the deploy branch.
+
+## Credits
+
+Developed by **VJ** (see `/humans.txt`).

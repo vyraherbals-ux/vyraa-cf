@@ -9,8 +9,8 @@ break it*.
 
 | System | Where | Owns | Never put here |
 |---|---|---|---|
-| **Storefront** | `Kbs-sol/vyraa` (this repo) -> Cloudflare Pages `www.vyraherbals.com` | Pages, SEO, feeds, catalogue display, cart, variant picking, the checkout session, order finalisation, the order webhook | The admin panel, the WhatsApp bot, a buyer money |
-| **Admin + WABA** | `Kbs-sol/vyra-herbal` (the Vercel codebase) -> Vercel `admin.vyraherbals.com` | Admin UI, Shiprocket connection, WhatsApp bot, message queue, cron workers, coupons admin, stock admin | Shopper-facing pages, anything in the checkout path |
+| **Storefront** | `vyraherbals-ux/vyraa-cf` (this repo) -> Cloudflare Pages `www.vyraherbals.com` | Pages, SEO, feeds, catalogue display, cart, variant picking, the checkout session, order finalisation, the order webhook | The admin panel, the WhatsApp bot, a buyer money |
+| **Admin + WABA** | `vyraherbals-ux/vyraa-vr` (the Vercel codebase) -> Vercel `admin.vyraherbals.com` | Admin UI, Shiprocket connection, WhatsApp bot, message queue, cron workers, coupons admin, stock admin | Shopper-facing pages, anything in the checkout path |
 | **Database** | Supabase | Single source of truth: `products`, `orders`, `order_sessions`, `order_events`, `stock_movements`, `coupons`, `reviews`, `message_queue`, `site_settings` | - |
 
 The boundary that matters: **a shopper never needs the admin host.** The
@@ -100,11 +100,11 @@ storefront and Supabase do the whole sale. Vercel is the back office.
 
 ## 5. The port checklist (Next.js app -> Cloudflare)
 
-The reference implementation is the Next.js application in `Kbs-sol/vyra-herbal`
+The reference implementation is the Next.js application in `vyraherbals-ux/vyraa-vr`
 (branch `prod-ready`), where the app lives under `admin/`. That is where the
 Shiprocket, order and WhatsApp code changes go.
 
-| From `Kbs-sol/vyra-herbal` (app under `admin/`) | To (this repo) | Notes |
+| From `vyraherbals-ux/vyraa-vr` (app under `admin/`) | To (this repo) | Notes |
 |---|---|---|
 | `admin/src/utils/shiprocketCheckout.ts` | `src/checkout/shiprocket.ts` | Port as-is. HMAC signing, `sanitizeCartLines`, `createCheckoutSession`, `fetchOrderDetails`, `fetchOrderList`, `pushProductWebhook`, `pushCollectionWebhook` |
 | `admin/app/api/shiprocket/status` | `GET /api/checkout/status` | Never returns keys |

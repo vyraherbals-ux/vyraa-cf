@@ -103,12 +103,25 @@ export const ENV_DEFAULTS = {
   SITE_ORIGIN: DEFAULT_SITE,
   BACKEND_ORIGIN: DEFAULT_BACKEND,
   SHIPROCKET_CHECKOUT_API_BASE: DEFAULT_SHIPROCKET_BASE,
+  /* Non-secret fulfilment defaults (the values production used so far). Without them a dashboard that only holds the secrets
+   * would silently skip courier booking / WhatsApp. Anything set in the dashboard still wins. */
+  SHIPROCKET_CHECKOUT_ENABLED: 'true',
+  ICARRY_PICKUP_ADDRESS_ID: '1',
+  ICARRY_ORIGIN_PINCODE: '504231',
+  ICARRY_BOOK_ON_CREATE: 'true',
+  ICARRY_SELECT_CHEAPEST: 'true',
+  WHATSAPP_TEMPLATE_ORDER_PLACED: 'order_placed',
+  WHATSAPP_TEMPLATE_LANGUAGE: 'en',
+  META_FASTRR_EVENTS: '1',
+  META_FASTRR_PURCHASE: '1',
 } as const
 
 /** Returns a copy of the bindings with the defaults filled in where the dashboard left a name unset/empty. */
 export function withDefaults(b: Bindings | undefined): Bindings {
   const out: Record<string, unknown> = { ...(b || {}) }
   for (const [k, v] of Object.entries(ENV_DEFAULTS)) if (!String(out[k] ?? '').trim()) out[k] = v
+  /* WhatsApp: when the secrets are there and nobody switched it off explicitly, it is on. */
+  if (!String(out.WHATSAPP_ENABLED ?? '').trim() && String(out.WHATSAPP_PHONE_NUMBER_ID ?? '').trim() && String(out.WHATSAPP_ACCESS_TOKEN ?? '').trim()) out.WHATSAPP_ENABLED = 'true'
   return out as Bindings
 }
 

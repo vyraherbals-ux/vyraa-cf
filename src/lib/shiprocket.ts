@@ -1,6 +1,6 @@
 /**
  * Shiprocket Checkout (Fastrr) for the Cloudflare edge. Ported from the working Next.js implementation
- * (Kbs-sol/vyra-herbals src/utils/shiprocketCheckout.ts) with Web Crypto instead of node:crypto.
+ * (vyraherbals-ux/vyra-herbals src/utils/shiprocketCheckout.ts) with Web Crypto instead of node:crypto.
  *
  * Flow: we call POST {base}/api/v1/access-token/checkout (HMAC signed) -> token -> the browser opens Fastrr with it.
  * Shiprocket pulls our catalogue (/api/shiprocket/catalog/*) and later tells us about the order (webhook + redirect).

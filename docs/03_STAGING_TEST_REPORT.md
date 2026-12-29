@@ -4,7 +4,7 @@
 > tested then, against a build that predates the target architecture. It is
 > kept for the manual test script and the catalogue-drift result. The plan
 > actually being executed is `docs/04_READINESS_ROLLBACK.md`, and the
-> backend it describes is the Vercel repo `Kbs-sol/vyra-herbal`.
+> backend it describes is the Vercel repo `vyraherbals-ux/vyraa-vr`.
 
 Environment: `wrangler pages dev` (workerd) on the sandbox, built from this repo. No real orders, payments or WhatsApp messages were made.
 
@@ -22,7 +22,7 @@ Environment: `wrangler pages dev` (workerd) on the sandbox, built from this repo
 | Fastrr hand-off against real Shiprocket | **Unverified** (needs backend + Shiprocket keys) |
 | Catalogue drift vs test Supabase | snapshot 29 / DB 6 -> 23 missing: **seed required** (`scripts/seed-test-catalog.sql`) |
 
-## Backend (`Kbs-sol/vyra-herbal`, branch `prod-ready`)
+## Backend (`vyraherbals-ux/vyraa-vr`, branch `prod-ready`)
 `tsc --noEmit` clean; `vitest` 13/13; `next build` success; SQL migration 0001 + behaviour tests passed on local Postgres (migration 0002 pg_cron/vault parts **not** executable locally).
 
 ## Not tested (need your accounts)

@@ -249,6 +249,8 @@ export const Layout = (p: LayoutProps) => {
           <title>{p.title}</title>
           <meta name="description" content={desc} />
           <meta name="theme-color" content="#f8f4ec" />
+          <meta name="author" content="VJ" />
+          <meta name="developer" content="VJ" />
           <meta name="robots" content={rt.indexable ? (p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large') : 'noindex, nofollow'} />
           {rt.indexable && !p.noCanonical && !p.noindex ? <link rel="canonical" href={canonical} /> : null}
           <meta property="og:title" content={p.title} />
@@ -368,7 +370,7 @@ export const Layout = (p: LayoutProps) => {
                 </div>
               </div>
               <div class="footer__legal">
-                <span>{'\u00A9'} 2026 VyraHerbals. All rights reserved.</span>
+                <span>{'\u00A9'} 2026 VyraHerbals. All rights reserved. <a class="footer__credit" href="/humans.txt" rel="author" title="Website developed by VJ"><span aria-hidden="true">&lt;/&gt;</span> Developed by VJ</a></span>
                 <span><a href="/privacy-policy">Privacy</a> {'\u00B7'} <a href="/terms-conditions">Terms</a> {'\u00B7'} <a href="/shipping-policy">Shipping</a> {'\u00B7'} <a href="/refund-policy">Refunds</a></span>
               </div>
             </div>

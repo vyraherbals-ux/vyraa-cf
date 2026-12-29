@@ -2,7 +2,7 @@
 
 Rule (from `docs/00_OBJECTIVE.md`): Vercel down must not break browsing or the cart; the shopper is never sent to the admin host.
 
-## Cloudflare Pages storefront (this repo, `Kbs-sol/vyraa`) - lean, customer commerce only
+## Cloudflare Pages storefront (this repo, `vyraherbals-ux/vyraa-cf`) - lean, customer commerce only
 | Area | What lives here |
 |---|---|
 | Pages | SSR home, shop, category, concern, PDP, blogs, routine, FAQ, legal, testimonials |
@@ -14,7 +14,7 @@ Rule (from `docs/00_OBJECTIVE.md`): Vercel down must not break browsing or the c
 | Secrets held on Cloudflare (Round 8) | `META_CAPI_TOKEN`, `SHIPROCKET_API_KEY`, `SHIPROCKET_API_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` (+ anon key). The owner chose this so the storefront can complete a sale while Vercel is down. Order writes are the ONLY use of the service key; every query filters explicitly |
 | Wishlist | `localStorage` key `vyra_wish_v1`, `/wishlist` (noindex). Nothing is stored server-side. `AddToWishlist` goes to Pixel + CAPI with one shared `event_id` |
 
-## Vercel project (`Kbs-sol/vyra-herbal`, `admin.vyraherbals.com`) - everything heavy or privileged
+## Vercel project (`vyraherbals-ux/vyraa-vr`, `admin.vyraherbals.com`) - everything heavy or privileged
 - Admin UI and auth
 - WhatsApp Business API (WABA): templates, sends, webhooks
 - Cron / scheduled jobs (stock, abandoned-cart, review requests, reconciliation)

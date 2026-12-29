@@ -1,6 +1,7 @@
 /* Vyra Herbals - front-end behaviour (no dependencies) */
 (function () {
   'use strict';
+  try { console.log('%c</> %cDeveloped by VJ %c| Vyra Herbals storefront', 'color:#2d7a3a;font-weight:700', 'color:#1b281e;font-weight:700', 'color:#667064'); } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var DATA = { items: {}, families: [], whatsapp: '', checkoutUrl: '' };

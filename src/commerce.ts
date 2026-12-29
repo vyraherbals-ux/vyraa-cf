@@ -22,7 +22,7 @@ import { adminDb, anonDb, inList, insert, patch, rest, select, type Db } from '.
 import { createSession, explain, fetchOrderDetails, mapOrder, sanitizeLines, srConfig, uiFor, variantIdForProduct, verifyWebhookToken, type CartLine, type SrConfig } from './lib/shiprocket'
 import { normEmail, normPhone, sendCapi, sha256 } from './lib/capi'
 import { canonicalSlug, categories, products as buildProducts } from './lib/catalog'
-import { postOrder } from './lib/postorder'
+import { postOrder, sweepPending } from './lib/postorder'
 import { sendOrderPlaced } from './lib/waba'
 import { ICARRY_STATUS, icarryConfigured, trackShipment, trackingPage } from './lib/icarry'
 
@@ -47,6 +47,8 @@ function limited(c: Ctx, bucket: string, max: number, windowMs: number): boolean
 }
 /** Runs p after the response inside the same invocation (ctx.waitUntil). Returns false when there is no execution context. */
 const later = (c: Ctx, p: Promise<unknown>): boolean => { try { c.executionCtx.waitUntil(p.catch(() => {})); return true } catch { return false } }
+/** lazy catch-up for stuck orders, in its own invocation (see sweepPending) */
+const sweep = (c: Ctx) => { const db = adminDb(c.env); if (db) later(c, sweepPending(c.env, db)) }
 const origin = (c: Ctx) => (runtime().env === 'production' ? runtime().siteOrigin : new URL(c.req.url).origin)
 
 /* ---------------- products: Supabase first, the build snapshot as the fallback ---------------- */
@@ -268,7 +270,8 @@ export function mountCommerce(api: App) {
     const oid = String(body?.oid || '').trim(); if (!oid) return c.json({ error: 'oid required' }, 400)
     const r = await finalizeShiprocketOrder(c.env, cfg, oid)
     if (!r.ok) return c.json({ error: r.reason, retryable: r.retryable }, r.retryable ? 503 : 404)
-    if (!r.existed && !later(c, r.effects())) await r.effects() /* no execution context (tests): run inline */
+    if (r.existed) sweep(c)
+    else if (!later(c, r.effects())) await r.effects() /* no execution context (tests): run inline */
     return c.json({ order_id: r.order.id, email: r.order.shipping_data?.email || null, signed_in_order: false, scope: r.scope })
   })
 
@@ -281,7 +284,8 @@ export function mountCommerce(api: App) {
     const hint = String(body?.status ?? '').toUpperCase(); if (hint && hint !== 'SUCCESS') return c.json({ ok: true, ignored: 'status=' + hint })
     const r = await finalizeShiprocketOrder(c.env, cfg, oid)
     if (!r.ok) return c.json({ ok: !r.retryable, reason: r.reason }, r.retryable ? 503 : 200)
-    if (!r.existed && !later(c, r.effects())) await r.effects()
+    if (r.existed) sweep(c)
+    else if (!later(c, r.effects())) await r.effects()
     return c.json({ ok: true, order_id: r.order.id, duplicate: r.existed })
   })
 
@@ -333,6 +337,7 @@ export function mountCommerce(api: App) {
     const r = await select<Row>(db, 'orders', `select=*&${/^\d+$/.test(q) ? 'id' : 'order_id'}=eq.${encodeURIComponent(q)}&limit=1`)
     if (!r.ok) return c.json({ status: 'error', message: 'Could not load order' }, 500)
     const o = r.data?.[0]; if (!o) return c.json({ status: 'error', message: 'Order not found' }, 404)
+    sweep(c) /* the confirmation page polls this: cheap trigger for the catch-up */
     const ship = (typeof o.shipping_data === 'string' ? (() => { try { return JSON.parse(o.shipping_data) } catch { return {} } })() : o.shipping_data) || {}
     const mail = (v: unknown) => String(v ?? '').trim().toLowerCase()
     // orders have no browser login on this host: knowing the order's email is the shared secret (the redirect link carries it)
@@ -382,6 +387,7 @@ export function mountCommerce(api: App) {
     if (d.is_test) return c.json({ ok: true, test: true }) /* "Test Webhook" button: acknowledge, change nothing */
     if (d.callback_type !== 'sync_status') return c.json({ ok: true, ignored: d.callback_type || 'unknown' }) /* ndr / weight events: not handled here */
     const db = adminDb(c.env); if (!db) return c.json({ ok: false, error: 'no store' }, 503)
+    sweep(c)
     const code = Number(d.status), text = ICARRY_STATUS[code]; if (!text) return c.json({ ok: true, ignored: 'status=' + d.status })
     const sid = String(d.shipment_id || '').replace(/\D/g, ''), cid = String(d.client_order_id || '').replace(/\D/g, ''), awb = String(d.awb || '').trim()
     const apply = async () => {

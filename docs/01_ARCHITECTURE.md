@@ -20,7 +20,7 @@ Checked 2026-12-19. This is not what the earlier documents described.
 
 | Host | What actually serves it | Status |
 |---|---|---|
-| `www.vyraherbals.com` | The **Next.js app** from the prod fork `Kbs-sol/vyra-herbals`. Banners, content pages, Shiprocket Fastrr checkout, WhatsApp ordering, its own `/api/*` routes on the same host. | **Live.** Checkout is on: `GET /api/shiprocket/status` returns `{"enabled":true,"environment":"production"}` |
+| `www.vyraherbals.com` | The **Next.js app** from the prod fork `vyraherbals-ux/vyra-herbals`. Banners, content pages, Shiprocket Fastrr checkout, WhatsApp ordering, its own `/api/*` routes on the same host. | **Live.** Checkout is on: `GET /api/shiprocket/status` returns `{"enabled":true,"environment":"production"}` |
 | `admin.vyraherbals.com` | **Nothing.** No A, AAAA or CNAME record exists. | **Not deployed.** Every document in this repo used to describe it as if it were running |
 | `prod-ready-storefront.vyraa.pages.dev` | **This repo**, deployed, `APP_ENV=staging`. `GET /api/health` returns `{"ok":true,"env":"staging","ratings":"static","weekly":"floor","products":29}`. `robots.txt` is `Disallow: /`; `sitemap.xml` is 404. | **Live as a preview.** Staging safety confirmed working |
 | `vyraherbals.com` (apex) | Redirects to `www`. | Live |
@@ -29,13 +29,13 @@ Checked 2026-12-19. This is not what the earlier documents described.
 
 | Repo | Visibility | What it is |
 |---|---|---|
-| `Kbs-sol/vyraa` | public | **This repo.** The Cloudflare Pages storefront, and the target for `www.vyraherbals.com`. `prod-ready-storefront` is the deploy branch |
-| `Kbs-sol/vyra-herbal` | private | **The Vercel codebase.** The Next.js admin panel, the WABA bot and the commerce API, under `admin/`. Branch `prod-ready` is the one the earlier audits covered. This is where Shiprocket, order and WhatsApp code changes go |
-| `Kbs-sol/vyra-herbals` | private | **The fork of the actual prod website**, upstream `vyraherbals-ux/vyra-herbals`. The Next.js storefront that `www.vyraherbals.com` runs today |
+| `vyraherbals-ux/vyraa-cf` | public | **This repo.** The Cloudflare Pages storefront, and the target for `www.vyraherbals.com`. `prod-ready-storefront` is the deploy branch |
+| `vyraherbals-ux/vyraa-vr` | private | **The Vercel codebase.** The Next.js admin panel, the WABA bot and the commerce API, under `admin/`. Branch `prod-ready` is the one the earlier audits covered. This is where Shiprocket, order and WhatsApp code changes go |
+| `vyraherbals-ux/vyra-herbals` | private | **The fork of the actual prod website**, upstream `vyraherbals-ux/vyra-herbals`. The Next.js storefront that `www.vyraherbals.com` runs today |
 
 Only `vyraa` is public, so the other two answer 404 to anonymous callers - GitHub hides private repositories that way.
 
-> **One repo per job.** The storefront lives in `Kbs-sol/vyra-herbals`; the admin panel, the WABA and the commerce API live in `Kbs-sol/vyra-herbal`.
+> **One repo per job.** The storefront lives in `vyraherbals-ux/vyra-herbals`; the admin panel, the WABA and the commerce API live in `vyraherbals-ux/vyraa-vr`.
 
 **Consequence:** the cutover has not happened. The site customers use is the
 Next.js app. This repo is a finished, hardened *replacement* for the front of
@@ -51,7 +51,7 @@ These are working today and are the reference implementation for the port:
 - WhatsApp Business API bot, message queue, automation engine, admin panel.
 - Coupon validation, order history, tracking, order status machine.
 
-The port target is the Next.js application in `Kbs-sol/vyra-herbal` (branch
+The port target is the Next.js application in `vyraherbals-ux/vyraa-vr` (branch
 `prod-ready`, where the app lives under `admin/`). That repo is where the Shiprocket,
 order and WhatsApp code lives, and where it changes.
 
@@ -297,7 +297,7 @@ architecture, and the new rule is precise:
 
 ## 7. The Shiprocket contract
 
-Taken from the working implementation in `Kbs-sol/vyra-herbal`
+Taken from the working implementation in `vyraherbals-ux/vyraa-vr`
 (`src/utils/shiprocketCheckout.ts`). Port it exactly; do not re-derive it.
 
 | Item | Value |

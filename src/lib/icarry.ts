@@ -32,7 +32,7 @@ const HEADERS = {
   Accept: 'application/json, text/plain, */*',
 }
 const BASE = 'https://www.icarry.in'
-const BUDGET_MS = 24_000, SAVE_RESERVE_MS = 7_000, SHIP_MS = 10_000, EST_MS = 6_000, TOKEN_MS = 5_000
+const BUDGET_MS = 18_000, SAVE_RESERVE_MS = 7_000, SHIP_MS = 10_000, EST_MS = 6_000, TOKEN_MS = 5_000
 const COD_ADVANCE_DEFAULT = 100, COD_FEE = 50
 
 export const icarryConfigured = (env?: Bindings) => !!(env?.ICARRY_USERNAME && env?.ICARRY_KEY)
@@ -63,6 +63,12 @@ export async function icarryToken(env?: Bindings): Promise<{ token: string | nul
   return { token: null, reason: 'iCarry login failed' }
 }
 
+/** Shiprocket sends free-text state names: normalise "&", "NCT of Delhi", "Orissa" ... before the lookup. Unknown -> 'AP' (iCarry needs a code). */
+const STATE_ALIAS: Record<string, string> = { 'nct of delhi': 'delhi', 'new delhi': 'delhi', orissa: 'odisha', pondicherry: 'puducherry', uttaranchal: 'uttarakhand', 'andaman and nicobar': 'andaman and nicobar islands', 'dadra and nagar haveli and daman and diu': 'dadra and nagar haveli', 'jammu and kashmir ut': 'jammu and kashmir', 'lakshadweep': 'lakshadweep islands' }
+export const stateCode = (raw: unknown): string => {
+  const k = String(raw ?? '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim()
+  return ICARRY_STATE[STATE_ALIAS[k] || k] || 'AP'
+}
 const digits = (s: unknown) => String(s ?? '').replace(/\D/g, '')
 export const phone10 = (raw: unknown) => { const d = digits(raw); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d.slice(-10) }
 const num = (v: any): number | null => { if (v === undefined || v === null || v === '') return null; const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^\d.]/g, '')); return Number.isFinite(n) && n > 0 ? n : null }
@@ -124,6 +130,7 @@ export type Booked = { success: true; shipment_id: string; awb_code: string; cou
 
 /** Books (or saves) one shipment for an order row. `order` = the orders row (id, shipping_data, payment_method, total_amount, transaction_price). */
 export async function bookShipment(env: Bindings | undefined, order: Record<string, any>): Promise<Booked> {
+  /* The whole booking (login included) must end well inside the 30 s ctx.waitUntil window, so WhatsApp still gets its turn. */
   const deadline = Date.now() + BUDGET_MS, left = () => deadline - Date.now()
   const tk = await icarryToken(env); if (!tk.token) return { success: false, message: tk.reason || 'Shipping authentication failed' }
   const s = typeof order.shipping_data === 'string' ? (() => { try { return JSON.parse(order.shipping_data) } catch { return {} } })() : order.shipping_data || {}
@@ -131,7 +138,7 @@ export async function bookShipment(env: Bindings | undefined, order: Record<stri
   const address = [s.houseNumber, s.area, s.landmark].map((p) => String(p || '').trim()).filter(Boolean).join(', ') || city
   const missing = [!name && 'name', phone.length !== 10 && 'phone', !/^[6-9]/.test(phone) && 'phone (must start with 6-9)', pin.length !== 6 && 'pincode', !city && 'city', !address && 'address'].filter(Boolean)
   if (missing.length) return { success: false, message: 'Missing or invalid shipping details: ' + missing.join(', ') }
-  const state = ICARRY_STATE[String(s.state || '').trim().toLowerCase()] || 'AP'
+  const state = stateCode(s.state)
   const declared = Math.max(1, Number(order.total_amount) || 0), prepaid = order.payment_method !== 'cod'
   const paid = Number(order.transaction_price), advance = Number.isFinite(paid) && paid > 0 && paid < declared ? paid : COD_ADVANCE_DEFAULT
   const collect = prepaid ? declared : Math.max(1, declared - advance), invoice = prepaid ? declared : Math.max(1, declared - COD_FEE)

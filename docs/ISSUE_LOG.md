@@ -7,7 +7,7 @@
 - R4 Include all of the above in desktop + mobile browser QA.
 
 ## Decisions
-- D1 Storefront branch: `Kbs-sol/vyraa` -> `prod-ready-storefront` (never main). Deploy only via the user's Cloudflare Git integration. DONE, preview build success.
+- D1 Storefront branch: `vyraherbals-ux/vyraa-cf` -> `prod-ready-storefront` (never main). Deploy only via the user's Cloudflare Git integration. DONE, preview build success.
 - D2 `/testimonials` is the canonical reviews URL (live site already uses it); `/reviews` 301s to it. DONE.
 - D3 DECIDED AND IMPLEMENTED as Option A+ (owner asked to build it): read/validate API on Cloudflare (`src/api.ts`: health, catalog, ratings, cart/validate, no secrets); order/payment/shipping writes stay on Vercel. Option B (service-role key on the edge) is intentionally not done. Previously: where commerce API lives. Option A (recommended now): keep checkout/orders in the Vercel backend (already hardened: stock ledger, idempotent shipment claim), and add only light read endpoints on Cloudflare. Option B: build full Worker API (`/api/cart/validate`, `/api/orders`, ...) - larger change, needs Supabase service-role secret as a Pages secret. Needs owner decision.
 

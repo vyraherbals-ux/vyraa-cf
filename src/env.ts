@@ -97,7 +97,7 @@ const DEFAULT_SHIPROCKET_BASE = 'https://checkout-api.shiprocket.com'
  *  - APP_ENV: production. Safe because indexing additionally needs the real www/apex host (pages.dev stays noindex), and
  *    Preview deployments carry no secrets, so nothing live can happen there. Set APP_ENV=staging on a Preview environment
  *    that is given real keys.
- */
+ 
 export const ENV_DEFAULTS = {
   APP_ENV: 'production',
   SITE_ORIGIN: DEFAULT_SITE,
@@ -115,6 +115,7 @@ export const ENV_DEFAULTS = {
   META_FASTRR_EVENTS: '1',
   META_FASTRR_PURCHASE: '1',
 } as const
+*/
 
 /** Returns a copy of the bindings with the defaults filled in where the dashboard left a name unset/empty. */
 export function withDefaults(b: Bindings | undefined): Bindings {

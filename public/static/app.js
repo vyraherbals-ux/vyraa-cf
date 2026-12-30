@@ -710,10 +710,22 @@
   }
 
   function initHeroFab() {
+    /* hide the floating WhatsApp button only while it would sit on top of the hero buy buttons (any screen width) */
     var buy = document.querySelector(".unit-combo__actions"), fab = document.querySelector(".wa-fab");
-    if (!buy || !fab || !("IntersectionObserver" in window) || !window.matchMedia("(max-width: 879px)").matches) return;
-    new IntersectionObserver(function (en) { fab.classList.toggle("wa-fab--hide", en[0].isIntersecting); }, { threshold: 0.01 }).observe(buy);
+    if (!buy || !fab) return;
+    var busy = false;
+    function check() {
+      busy = false;
+      var a = buy.getBoundingClientRect(), f = fab.getBoundingClientRect();
+      var hit = f.width > 0 && !(f.right < a.left - 10 || f.left > a.right + 10 || f.bottom < a.top - 10 || f.top > a.bottom + 10);
+      var onMobile = window.matchMedia("(max-width: 879px)").matches;
+      var inView = a.bottom > 0 && a.top < window.innerHeight;
+      fab.classList.toggle("wa-fab--hide", onMobile ? inView : hit);
+    }
+    function sched() { if (!busy) { busy = true; requestAnimationFrame(check); } }
+    window.addEventListener("scroll", sched, { passive: true }); window.addEventListener("resize", sched); window.addEventListener("load", function () { sched(); setTimeout(sched, 400); }); check();
   }
+
 
   load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
 })();

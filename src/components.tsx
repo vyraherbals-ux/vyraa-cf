@@ -51,7 +51,7 @@ const json = (o: unknown) => raw(JSON.stringify(o).replace(/</g, '\\u003c'))
 
 /* ---------------------------------------------------------------- marquee */
 export const KEYWORDS = [
-  '100% Natural', 'Herbal', 'Sulphate Free', 'Paraben Free', 'Chemical Free',
+  '100% Natural', 'Herbal', 'Sulphate Free', 'Paraben Free',
   'Handmade in India', 'Free Shipping', 'Suitable for All Hair Types', '9 Traditional Herbs', 'Rosemary', 'Bhringraj', 'Amla', 'Neem', 'Truth in Every Drop',
 ]
 export const Marquee = () => {
@@ -166,6 +166,70 @@ export const ProductCard = ({ f, eager, hidden }: { f: Family; eager?: boolean; 
   )
 }
 
+/** Kit comparison: what is inside each kit, price, saving (live from the catalog). */
+export const KitCompare = ({ current }: { current?: string }) => {
+  const ids = ['healthy-hair-kit', 'hair-growth-kit', 'hair-care-kit', 'scalp-care-kit', 'all-in-one-kit']
+  const kits = ids.map((id) => families.find((f) => f.id === id)).filter((f): f is Family => !!f)
+  const items = ['Herbal hair oil', 'Herbal shampoo', 'Hair mask powder', 'Rosemary leaves', 'Neem comb', 'Scalp massager']
+  const has = (f: Family, k: string) => {
+    const t = (f.def.product.desc + ' ' + includesOf(f.def.product).join(' ') + ' ' + f.tagline).toLowerCase()
+    const w = k.toLowerCase()
+    if (w.includes('oil')) return /oil/.test(t)
+    if (w.includes('shampoo')) return /shampoo/.test(t)
+    if (w.includes('mask')) return /mask/.test(t)
+    if (w.includes('rosemary')) return /rosemary/.test(t)
+    if (w.includes('comb')) return /comb/.test(t)
+    if (w.includes('massager')) return /massager/.test(t)
+    return false
+  }
+  return (
+    <section class="section section--tight kit-compare" aria-labelledby="kc-title">
+      <h2 class="h2" id="kc-title">Compare the kits</h2>
+      <div class="kit-compare__scroll" tabindex="0" role="region" aria-label="Kit comparison table, scroll sideways on small screens">
+        <table class="kit-compare__table">
+          <thead><tr><th scope="col">What you get</th>{kits.map((f) => (<th scope="col" class={f.id === current ? 'is-cur' : ''}><a href={`/product/${f.def.slug}`}>{f.title}</a></th>))}</tr></thead>
+          <tbody>
+            {items.map((k) => (<tr><th scope="row">{k}</th>{kits.map((f) => (<td class={f.id === current ? 'is-cur' : ''}>{has(f, k) ? <span class="yes" aria-label="Included">{'\u2713'}</span> : <span class="no" aria-label="Not included">{'\u2013'}</span>}</td>))}</tr>))}
+            <tr class="kit-compare__price"><th scope="row">Price</th>{kits.map((f) => (<td class={f.id === current ? 'is-cur' : ''}><b>{inr(f.def.product.price)}</b>{off(f.def.product) > 0 && <small>{off(f.def.product)}% off MRP</small>}</td>))}</tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+/** One card per variant/pack (used on categories with <= 2 products). Links to the canonical product with the variant preselected. */
+export const VariantCard = ({ f, v, eager }: { f: Family; v: Variant; eager?: boolean }) => {
+  const p = v.product
+  const href = `/product/${v.slug}`
+  const d = off(p)
+  return (
+    <article class="pcard pcard--variant" data-fid={f.id} data-cat={f.category}>
+      <a class="pcard__media" href={href} aria-label={`${f.title} ${variantLabel(f, v)}`}>
+        <img src={p.images[0]} srcset={smallSet(p.images[0])} sizes="(min-width: 880px) 280px, 46vw" alt={`${f.title} - ${p.name}`} width="480" height="480" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        {d > 0 && <span class="pcard__pill pcard__pill--off">{d}% OFF</span>}
+      </a>
+      <button type="button" class="wish-btn" data-wish={v.slug} aria-pressed="false" aria-label="Save to wishlist"><Icon n="heart" /></button>
+      <div class="pcard__body">
+        <p class="pcard__eyebrow">{eyebrowOf(f)}</p>
+        <h3 class="pcard__title"><a href={href}>{f.title} <span class="pcard__size">{optLabel(f, v)}</span></a></h3>
+        {f.reviewCount > 0 && (
+          <a class="pcard__rev" href={`${href}#reviews`} aria-label={`Rated ${f.rating.toFixed(1)} out of 5 from ${f.reviewCount} reviews`}>
+            <Icon n="star" fill /><b>{f.rating.toFixed(1)}</b><span>{'\u00B7'} {f.reviewCount} review{f.reviewCount === 1 ? '' : 's'}</span>
+          </a>
+        )}
+        <div class="pcard__buy">
+          <div class="pcard__price">
+            <span class="price">{inr(p.price)}</span>
+            {d > 0 && <span class="mrp">{inr(p.mrp || 0)}</span>}
+          </div>
+          <button type="button" class="btn btn--block btn--sm btn--bag" data-add={v.slug}><Icon n="bag" /> Add to cart</button>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 /* ---------------------------------------------------------------- layout */
 export type LayoutProps = {
   title: string
@@ -237,7 +301,7 @@ export const SearchBar = ({ q }: { q?: string }) => (
 )
 
 export const Layout = (p: LayoutProps) => {
-  const desc = p.desc || '100% natural, handmade herbal hair care from Vyra Herbals. Chemical-free, sulphate-free, paraben-free. ISO 9001:2015 and GMP certified. Free shipping across India.'
+  const desc = p.desc || '100% natural, handmade herbal hair care from Vyra Herbals. Sulphate-free and paraben-free. Free shipping across India.'
   const image = p.image || '/static/img/brand/og.webp'
   const rt = runtime()
   const abs = (u: string) => (u.startsWith('http') ? u : rt.siteOrigin + u)
@@ -252,8 +316,8 @@ export const Layout = (p: LayoutProps) => {
           <title>{p.title}</title>
           <meta name="description" content={desc} />
           <meta name="theme-color" content="#f8f4ec" />
-          <meta name="author" content="VJ" />
-          <meta name="developer" content="VJ" />
+          <meta name="author" content="SaViy Tech" />
+          <meta name="developer" content="SaViy Tech" />
           <meta name="robots" content={rt.indexable ? (p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large') : 'noindex, nofollow'} />
           {rt.indexable && !p.noCanonical && !p.noindex ? <link rel="canonical" href={canonical} /> : null}
           <meta property="og:title" content={p.title} />
@@ -271,7 +335,7 @@ export const Layout = (p: LayoutProps) => {
           <link rel="icon" href="/static/img/brand/logo.webp" />
           {p.head}
           <link rel="preload" href="/static/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin="" />
-          <link rel="stylesheet" href="/static/style.css?v=19" />
+          <link rel="stylesheet" href="/static/style.css?v=23" />
           {p.ld ? <script type="application/ld+json">{json(p.ld)}</script> : null}
         </head>
         <body class={`${p.hideNav ? '' : 'has-bottom-nav'}${p.buybar ? ' has-buybar' : ''}`}>
@@ -327,11 +391,13 @@ export const Layout = (p: LayoutProps) => {
                   <p style="margin-top:14px">Experience the power of nature with our Vyra herbal hair care products, formulated to promote healthy, shiny and beautiful hair.</p>
                   <h4 style="margin-top:22px">Our delivery partners</h4>
                   <div class="partners">
-                    {['delhivery', 'xpressbees', 'ecom', 'dtdc'].map((d) => (
+                    {['delhivery', 'xpressbees'].map((d) => (
                       <img src={`/static/img/ship/${d}.webp`} alt={d} loading="lazy" height="26" />
                     ))}
+                    <span class="partner-chip">Amazon Shipping</span>
+                    <span class="partner-chip">Blue Dart</span>
                   </div>
-                  <p style="margin-top:12px;font-size:12.5px">100% secure payments by EaseBuzz</p>
+                  <p style="margin-top:12px;font-size:12.5px">100% secure payments via Shiprocket</p>
                 </div>
                 <div class="footer__cols">
                   <div>
@@ -373,7 +439,7 @@ export const Layout = (p: LayoutProps) => {
                 </div>
               </div>
               <div class="footer__legal">
-                <span>{'\u00A9'} 2026 VyraHerbals. All rights reserved. <a class="footer__credit" href={`mailto:surisetti.dev@gmail.com?subject=${encodeURIComponent('Website development enquiry (seen on vyraherbals.com)')}&body=${encodeURIComponent('Hi VJ,\n\nI came across your work on the Vyra Herbals website (vyraherbals.com) and would like to talk about a project.\n\nName:\nWhat I need built:\nTimeline / budget:\n\nThanks!')}`} rel="author" title="Developed by VJ - click to email about a project"><span aria-hidden="true">&lt;/&gt;</span> Developed by VJ</a></span>
+                <span>{'\u00A9'} 2026 Vyra Herbals. All rights reserved. <a class="footer__credit" href="https://www.instagram.com/saviytech" target="_blank" rel="author noopener" title="Developed by SaViy Tech"><span aria-hidden="true">&lt;/&gt;</span> Developed by SaViy Tech</a></span>
                 <span><a href="/privacy-policy">Privacy</a> {'\u00B7'} <a href="/terms-conditions">Terms</a> {'\u00B7'} <a href="/shipping-policy">Shipping</a> {'\u00B7'} <a href="/refund-policy">Refunds</a></span>
               </div>
             </div>
@@ -421,7 +487,7 @@ export const Layout = (p: LayoutProps) => {
           {/* cart drawer */}
           <aside class="drawer" id="cart" role="dialog" aria-modal="true" aria-label="Your cart">
             <div class="drawer__head">
-              <h3>Your cart</h3>
+              <h3 id="cart-title">Your cart (<span id="cart-title-n">0</span>)</h3>
               <button type="button" class="icon-btn" data-close aria-label="Close cart"><Icon n="x" /></button>
             </div>
             <div class="drawer__body" id="cart-body" />
@@ -442,8 +508,8 @@ export const Layout = (p: LayoutProps) => {
             <script id="vyra-analytics" type="application/json">{json(rt.analytics)}</script>
           ) : null}
           <script src="/static/analytics.js?v=4" defer />
-          <script src="/static/app.js?v=25" defer />
-          <script src="/static/checkout.js?v=13" defer />
+          <script src="/static/app.js?v=29" defer />
+          <script src="/static/checkout.js?v=14" defer />
         </body>
       </html>
     </>

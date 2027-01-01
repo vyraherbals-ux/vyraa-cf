@@ -1,7 +1,7 @@
 /* Vyra Herbals - front-end behaviour (no dependencies) */
 (function () {
   'use strict';
-  try { console.log('%c</> %cDeveloped by VJ %c| Vyra Herbals storefront', 'color:#2d7a3a;font-weight:700', 'color:#1b281e;font-weight:700', 'color:#667064'); } catch (e) {}
+  try { console.log('%c</> %cDeveloped by SaViy Tech %c| Vyra Herbals storefront', 'color:#2d7a3a;font-weight:700', 'color:#1b281e;font-weight:700', 'color:#667064'); } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var DATA = { items: {}, families: [], whatsapp: '', checkoutUrl: '' };
@@ -98,6 +98,7 @@
   function render() {
     var n = count(), b = $('#cart-count');
     if (b) { b.textContent = n; b.classList.toggle('is-on', n > 0); }
+    var ctn = $('#cart-title-n'); if (ctn) ctn.textContent = n;
     var nb = $('#nav-cart-count'); if (nb) { nb.textContent = n; nb.classList.toggle('is-on', n > 0); }
     var body = $('#cart-body'), foot = $('#cart-foot');
     if (!body) return;
@@ -118,7 +119,7 @@
     var cbox = coupon
       ? '<div class="coupon coupon--on"><span><b>' + esc(coupon.code) + '</b> applied</span><button type="button" class="linkbtn" data-coupon-remove>Remove</button></div>'
       : '<form class="coupon" data-coupon-form novalidate><label class="sr-only" for="coupon-input">Coupon code</label><input id="coupon-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Coupon code" maxlength="40"' + (cbusy ? ' disabled' : '') + '><button type="submit" class="btn btn--sm btn--outline" style="margin:0"' + (cbusy ? ' disabled' : '') + '>' + (cbusy ? 'Checking...' : 'Apply') + '</button></form>';
-    var saveAll = savings + disc;
+    var saveAll = savings + disc, mrpTotal = cart.reduce(function (a, l) { var it = DATA.items[l.sku]; return a + Math.max(it.m || 0, it.p) * l.qty; }, 0);
     /* scrollable extras live under the items so the footer stays tiny */
     body.insertAdjacentHTML('beforeend',
       '<div class="cextras"><div class="freebar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg>Free shipping &middot; COD available</div>' +
@@ -126,8 +127,10 @@
       '<p class="drawer__note">UPI, cards, wallets and Cash on Delivery. Final price is confirmed at secure checkout.</p>' +
       '<button type="button" class="linkbtn drawer__wa" data-wa-order>Prefer to order on WhatsApp?</button></div>');
     foot.innerHTML =
-      '<div class="foot__sums"><div class="drawer__row"><span>Subtotal</span><b>' + inr(pay) + '</b></div>' +
-      (saveAll ? '<div class="drawer__row foot__save"><span>Discount applied</span><span>&minus;' + inr(saveAll) + '</span></div>' : '') + '</div>' +
+      '<div class="foot__sums">' +
+      (mrpTotal > t ? '<div class="drawer__row"><span>MRP total</span><s>' + inr(mrpTotal) + '</s></div>' : '') +
+      (saveAll ? '<div class="drawer__row foot__save"><span>Discount applied (vs MRP)</span><span>&minus;' + inr(mrpTotal - t + disc) + '</span></div>' : '') +
+      '<div class="drawer__row drawer__row--total"><span>Total to pay</span><b>' + inr(pay) + '</b></div></div>' +
       '<button type="button" class="btn btn--block" data-checkout>Checkout securely</button>';
   }
   function waOrder() {
@@ -244,7 +247,7 @@
     if (localStorage.getItem(LKEY)) resume();
     if (!box) return;
     fetch('/api/auth/status').then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.otp) { if (!wishIn) box.hidden = true; var off = $('#acct-off'); if (off && !wishIn) off.hidden = false; return; }
+      if (!j || !j.otp) { if (!wishIn) { box.hidden = true; var ws = $('#wish-sub'); if (ws) ws.textContent = 'Saved on this device. Mobile sign-in is not available right now.'; } var off = $('#acct-off'); if (off && !wishIn) off.hidden = false; return; }
       if (!wishIn) authUi(null);
     }).catch(function () { box.hidden = true; });
     var phoneF = $('[data-wauth-phone]', box), codeF = $('[data-wauth-code]', box), msg = $('[data-wauth-msg]', box), vid = '', mobile = '';
@@ -299,7 +302,7 @@
     var rows = $$('.chips[data-filter]');
     $$('.chips').forEach(centerChip);
     var grid = $('[data-shop-grid]'); if (!grid || !rows.length) return;
-    var row = rows[0], count = $('[data-count]'), cards = $$('.pcard', grid);
+    var row = rows[0], count = $('[data-shown]'), cards = $$('.pcard', grid);
     function apply(cat, push) {
       var n = 0;
       cards.forEach(function (c) { var show = !cat || c.dataset.cat === cat; c.hidden = !show; if (show) n++; });
@@ -337,6 +340,9 @@
   function initSearch() {
     trackSearchPage();
     var q = $('#q'), box = $('#suggest'); if (!q || !box) return;
+    var sbar = $('.searchbar'), sico = sbar && $('.search > .icon', sbar);
+    if (sico) sico.addEventListener('click', function () { if (window.innerWidth >= 980) { sbar.classList.add('is-open'); q.focus(); } });
+    document.addEventListener('click', function (e) { if (sbar && !e.target.closest('.searchbar') && !q.value) sbar.classList.remove('is-open'); });
     var KEY = 'vyra_recent_q';
     function recent() { try { return JSON.parse(localStorage.getItem(KEY) || '[]').slice(0, 5); } catch (e) { return []; } }
     function remember(v) { v = (v || '').trim(); if (v.length < 2) return; try { var r = recent().filter(function (x) { return x !== v; }); r.unshift(v); localStorage.setItem(KEY, JSON.stringify(r.slice(0, 5))); } catch (e) {} }
@@ -441,7 +447,7 @@
       var inc = $('#pdp-includes'); if (inc) { inc.hidden = !p.inc.length; var ul = $('ul', inc); if (ul) ul.innerHTML = p.inc.map(function (i) { return '<li><svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' + esc(i) + '</li>'; }).join(''); }
       var pd = $('#pdp-desc'); if (pd) pd.textContent = p.d;
       var bp = $('#buybar-price'), bm = $('#buybar-mrp'), bl = $('#buybar-label');
-      if (bp) bp.textContent = inr(p.p); if (bm) { bm.textContent = p.m > p.p ? inr(p.m) : ''; } if (bl) bl.textContent = cur.label;
+      if (bp) bp.textContent = inr(p.p * qty); if (bm) { bm.textContent = p.m > p.p ? inr(p.m * qty) : ''; } if (bl) bl.textContent = qty > 1 ? qty + ' \u00D7 ' + inr(p.p) + (cur.label ? ' \u00B7 ' + cur.label : '') : cur.label;
       if (!first) { setGallery(p.i); }
       document.title = (p.n || D.title) + ' | Vyra Herbals';
       pdpSku = cur.slug; wishSync();
@@ -458,8 +464,8 @@
       }
       var th = e.target.closest('[data-th]');
       if (th) { var i = +th.dataset.th; track.scrollTo({ left: track.clientWidth * i, behavior: 'smooth' }); }
-      if (e.target.closest('#qty-minus')) { qty = Math.max(1, qty - 1); $('#qty-val').textContent = qty; }
-      if (e.target.closest('#qty-plus')) { qty = Math.min(20, qty + 1); $('#qty-val').textContent = qty; }
+      if (e.target.closest('#qty-minus')) { qty = Math.max(1, qty - 1); $('#qty-val').textContent = qty; sync(true); }
+      if (e.target.closest('#qty-plus')) { qty = Math.min(20, qty + 1); $('#qty-val').textContent = qty; sync(true); }
     });
     root.addEventListener('change', function (e) {
       var s = e.target.closest('select[data-pdp-select]');
@@ -493,7 +499,7 @@
   /* ------------------------------------------------------------ misc */
   /* animated counters: 0 -> target once, when scrolled into view (final number is in the HTML for no-JS/bots) */
   function initCounters() {
-    var els = $$('[data-count]'); if (!els.length) return;
+    var els = $$('[data-count]').filter(function (e) { return isFinite(parseFloat(e.dataset.count)); }); if (!els.length) return;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || !('IntersectionObserver' in window)) return;
     function run(el) {
@@ -590,6 +596,60 @@
     });
     var sel = $('[data-rprod]', w); if (sel) sel.addEventListener('change', function () { fam = sel.value; apply(); });
   }
+  /* read-more on clamped reviews + make #reviews anchors land below the sticky header */
+  function initReadMore() {
+    $$('.vrev__card p').forEach(function (p) {
+      if (p.dataset.rm) return; p.dataset.rm = '1'; p.classList.add('vrev__txt');
+      if (p.scrollHeight > p.clientHeight + 2) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn vrev__more'; b.textContent = 'Read more'; b.setAttribute('aria-expanded', 'false');
+        b.addEventListener('click', function () { var o = p.classList.toggle('is-open'); b.textContent = o ? 'Show less' : 'Read more'; b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+        p.insertAdjacentElement('afterend', b);
+      }
+    });
+  }
+  function initHashScroll() {
+    function go() { if (!location.hash) return; var el = null; try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} if (el) el.scrollIntoView({ block: 'start' }); }
+    if (location.hash === '#reviews') { go(); window.addEventListener('load', function () { setTimeout(go, 150); }); }
+  }
+  /* hair quiz: 5 questions, result shown straight away (no phone gate) */
+  function initQuiz() {
+    var form = $('#hair-quiz'); if (!form) return;
+    var step = $('#quiz-step'), bar = $('#quiz-bar'), res = $('#quiz-result');
+    var Q = [
+      { k: 'concern', q: 'What bothers you most right now?', o: [['fall', 'Hair fall on the comb or in the shower'], ['thin', 'Thin or slow-growing hair'], ['dandruff', 'Dandruff or an itchy scalp'], ['dry', 'Dry, frizzy or damaged hair']] },
+      { k: 'since', q: 'How long has it been going on?', o: [['new', 'Less than 3 months'], ['mid', '3 to 12 months'], ['long', 'More than a year']] },
+      { k: 'scalp', q: 'How does your scalp feel by evening?', o: [['oily', 'Oily'], ['normal', 'Normal'], ['dry', 'Dry or tight']] },
+      { k: 'oiling', q: 'How often do you oil your hair now?', o: [['never', 'Hardly ever'], ['some', 'Once a week'], ['often', '2 to 3 times a week']] },
+      { k: 'start', q: 'How would you like to start?', o: [['kit', 'The complete 3-step routine'], ['oil', 'Just the hair oil first']] }
+    ];
+    var A = {}, i = 0;
+    function draw() {
+      bar.style.width = Math.round(i / Q.length * 100) + '%';
+      var q = Q[i];
+      step.innerHTML = '<p class="quiz__n">Question ' + (i + 1) + ' of ' + Q.length + '</p><fieldset class="quiz__f"><legend>' + esc(q.q) + '</legend>' +
+        q.o.map(function (o) { return '<button type="button" class="quiz__opt" data-v="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('') + '</fieldset>' +
+        (i ? '<button type="button" class="linkbtn" data-back>Back</button>' : '');
+    }
+    function item(sku) { var it = DATA.items[sku]; return it ? '<a class="quiz__pick" href="' + it.u + '"><img src="' + it.i + '" alt="" width="72" height="72"><span><b>' + esc(it.n) + '</b><small>' + inr(it.p) + (it.m > it.p ? ' <s>' + inr(it.m) + '</s>' : '') + '</small></span></a>' : ''; }
+    function done() {
+      bar.style.width = '100%'; form.hidden = true; res.hidden = false;
+      var main = A.start === 'oil' ? 'VYRA-OIL-100' : 'vyra-healthy-hair-kit';
+      var why = { fall: 'For hair fall, a steady scalp routine matters most: warm herbal oil massage, a gentle sulphate-free wash and patience.', thin: 'For thin, slow-growing hair, scalp massage and consistency over 12 weeks do most of the work.', dandruff: 'For an itchy or flaky scalp, keep the scalp clean and well massaged. If it is severe or persistent, please see a dermatologist.', dry: 'For dry or damaged hair, oil before washing, wash mildly and detangle gently from the tips.' }[A.concern];
+      var freq = A.oiling === 'often' ? 'You already oil often. Keep it at 2 to 3 times a week.' : 'Aim for oil 2 to 3 times a week, left on 1 to 2 hours before the wash.';
+      var tip = A.scalp === 'oily' ? 'With an oily scalp, wash the oil out the same day.' : A.scalp === 'dry' ? 'With a dry scalp, leave the oil on a little longer or overnight.' : '';
+      res.innerHTML = '<h2 class="h2">Your suggested routine</h2><p>' + why + '</p><p>' + freq + ' ' + tip + ' Give it 12 weeks (90 days) before you judge it; results vary from person to person.</p>' +
+        '<div class="quiz__picks">' + item(main) + (main === 'VYRA-OIL-100' ? item('vyra-healthy-hair-kit') : item('VYRA-OIL-100')) + '</div>' +
+        '<div class="result-actions"><button type="button" class="btn" data-buy-now="' + main + '">Add to cart</button><a class="btn btn--outline" href="/routine">See the 12-week routine</a></div>' +
+        '<p class="quiz__note">This is general hair-care guidance, not medical advice.</p>';
+      try { if (window.VyraTrack && window.VyraTrack.enabled) window.VyraTrack.track('quiz_complete', { ga: { concern: A.concern } }); } catch (e) {}
+    }
+    form.addEventListener('click', function (e) {
+      var o = e.target.closest('.quiz__opt'), b = e.target.closest('[data-back]');
+      if (o) { A[Q[i].k] = o.dataset.v; i++; if (i >= Q.length) done(); else draw(); }
+      else if (b) { i = Math.max(0, i - 1); draw(); }
+    });
+    draw();
+  }
   function initReviewSort() {
     var sel = $('[data-review-sort]'), list = $('[data-review-list]'); if (!sel || !list) return;
     sel.addEventListener('change', function () {
@@ -612,6 +672,8 @@
     if (t.closest('[data-close]')) { closeAll(); return; }
     var wB = t.closest('[data-wish]');
     if (wB) { e.preventDefault(); wishToggle(wB.getAttribute('data-wish')); return; }
+    var buyB = t.closest('[data-buy-now]');
+    if (buyB) { e.preventDefault(); add(buyB.getAttribute('data-buy-now')); openPanel('cart'); return; }
     var addB = t.closest('[data-add]');
     if (addB) { add(addB.getAttribute('data-add')); toast('Added to your cart', true); return; }
     var q = t.closest('[data-q]');
@@ -727,5 +789,5 @@
   }
 
 
-  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
+  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initReadMore(); initHashScroll(); initQuiz(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
 })();

@@ -1,6 +1,6 @@
 /* Vyra Herbals - checkout hand-off (storefront side only; all business logic lives on the backend).
  * Primary : Shiprocket Fastrr headless checkout (guest friendly: OTP, saved addresses, UPI/cards/COD).
- * Fallback: WhatsApp ordering (server flow: address -> pay link / Rs100 advance COD -> Easebuzz).
+ * Fallback: WhatsApp ordering (server flow: address -> pay link / Rs100 advance COD -> Shiprocket).
  * The browser only ever sends {id, quantity}; prices are re-read from the database by the backend. */
 (function () {
   'use strict';
@@ -215,13 +215,12 @@
         if (!x.r.ok) return; // details are protected without the email; the essentials above are already shown
         var o = x.j.data || x.j.order || x.j, items = Array.isArray(o.items) ? o.items : [];
         var oid = o.order_id || ('ORD-' + o.id);
-        $('#op-id', mount).textContent = oid;
-        $('#op-track', mount).href = '/track-order?id=' + encodeURIComponent(oid);
-        $('#op-wa', mount).href = waLink('Hi Vyra Herbals, I need help with my order ' + oid + '.');
         if (o.awb) {
+          $('#op-track', mount).href = '/track-order?id=' + encodeURIComponent(o.awb);
+          $('#op-wa', mount).href = waLink('Hi Vyra Herbals, I need help with my order. Tracking number (AWB): ' + o.awb);
           var row = $('#op-awb-row', mount), av = $('#op-awb', mount), cb = $('#op-awb-copy', mount);
           if (row && av && cb) {
-            av.textContent = o.awb; row.hidden = false;
+            av.textContent = o.awb; av.href = '/track-order?id=' + encodeURIComponent(o.awb); row.hidden = false;
             cb.addEventListener('click', function () {
               var done = function (ok) { var t = cb.querySelector('span'); if (t) t.textContent = ok ? 'Copied' : 'Press and hold to copy'; setTimeout(function () { if (t) t.textContent = 'Copy'; }, 1800); };
               if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(o.awb)).then(function () { done(true); }, function () { done(false); });

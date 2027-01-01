@@ -1,7 +1,7 @@
 import { raw } from 'hono/html'
 import ingredientsJson from '../data/ingredients.json'
 import { runtime } from '../env'
-import { Layout, Icon, ProductCard, Crumbs, Stars, Weekly } from '../components'
+import { Layout, Icon, ProductCard, Crumbs, Stars, Weekly, KitCompare } from '../components'
 import { KitRoutine, relatedGuides } from './content'
 import { productLd, clip } from '../lib/schema'
 import { KIT_FAMILIES } from '../data/routine'
@@ -141,6 +141,12 @@ export const ProductPage = ({ f, v }: { f: Family; v: Variant }) => {
               <button type="button" class="btn btn--outline btn--block wish-pdp" data-pdp-wish aria-pressed="false"><Icon n="heart" /><span>Save to wishlist</span></button>
             </div>
 
+            <ul class="pdp-assure" aria-label="Delivery, payment and returns">
+              <li><Icon n="truck" /><span><b>Free shipping</b> &middot; arrives in 7&ndash;12 working days</span></li>
+              <li><Icon n="shield" /><span><b>Partial COD</b> on eligible pincodes; pay online by UPI, card or wallet</span></li>
+              <li><Icon n="check" /><span><b>Damaged or wrong item?</b> Replacement or refund. Report within 48 hours of delivery</span></li>
+            </ul>
+
             <div class="includes" id="pdp-includes" hidden={!inc.length}>
               <h4>What is in the box</h4>
               <ul>{inc.map((i) => (<li><Icon n="check" />{i}</li>))}</ul>
@@ -188,7 +194,7 @@ export const ProductPage = ({ f, v }: { f: Family; v: Variant }) => {
               )}
               <details>
                 <summary>Delivery and returns<Icon n="chev" /></summary>
-                <div class="acc__body"><p>Free shipping on all orders across India with Delhivery, Xpressbees, Ecom Express and DTDC. Questions? WhatsApp us on {'+91 9866082590'}.</p></div>
+                <div class="acc__body"><p>Free shipping on all orders across India with Delhivery, Xpressbees, Amazon Shipping and Blue Dart. Questions? WhatsApp us on {'+91 9866082590'}.</p></div>
               </details>
             </div>
             {concernsFor.length > 0 && (
@@ -260,6 +266,27 @@ export const ProductPage = ({ f, v }: { f: Family; v: Variant }) => {
             </section>
           )
         })()}
+
+        {(() => {
+          const isOil = f.id === 'hair-oil' || f.id.includes('oil')
+          const faq: [string, string][] = [
+            ['How often should I use it?', isOil ? 'Use the hair oil 2 to 3 times a week. Massage it into the scalp for 5 to 10 minutes, leave it on for 1 to 2 hours or overnight, then wash with a mild sulphate-free shampoo.' : 'Follow the directions on this page. For the full routine, use the oil 2 to 3 times a week, the shampoo on wash days and the mask once a week.'],
+            ['How long before I see a difference?', 'Hair grows slowly, so give any routine 12 weeks (90 days) before judging it. Results vary from person to person.'],
+            ['Is it suitable for sensitive skin?', 'The products are herbal, but everyone is different. Do a patch test before first use and stop if you notice irritation.'],
+            ['When will my order arrive and can I pay on delivery?', 'Most orders arrive in 7 to 12 working days with free shipping. Partial Cash on Delivery is available on eligible pincodes.'],
+            ['What if something arrives damaged?', 'Contact us within 48 hours of delivery with your order details and photos. We replace or refund damaged, defective or wrong items.'],
+          ]
+          const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
+          return (
+            <section class="section section--tight pdp-faq" id="faq" aria-labelledby="pdp-faq-title">
+              <h2 class="h2" id="pdp-faq-title" style="margin-bottom:12px">Questions, answered</h2>
+              <div class="acc">{faq.map(([q, a]) => (<details><summary>{q}<Icon n="chev" /></summary><div class="acc__body"><p>{a}</p></div></details>))}</div>
+              <script type="application/ld+json">{JSON.stringify(faqLd)}</script>
+            </section>
+          )
+        })()}
+
+        {f.category === 'kits' && <KitCompare current={f.id} />}
 
         {(() => {
           const guides = relatedGuides(f.id)

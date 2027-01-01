@@ -1,8 +1,8 @@
 import { runtime } from '../env'
-import { Layout, Icon, ProductCard, Crumbs, SectionHead, Marquee, RitualBanner, countIn } from '../components'
+import { Layout, Icon, ProductCard, VariantCard, Crumbs, SectionHead, Marquee, RitualBanner, countIn } from '../components'
 import {
   categories, concerns, families, ratingTotals, bestSellers, newLaunches, sortFamilies, searchFamilies, searchConcerns, searchCategories, beforeAfter, testimonials, reviews, site, familyOfSlug,
-  type Family, type SortKey, type Category, type Concern, inr, productsIn,
+  type Family, type SortKey, sortVariants, type Category, type Concern, inr, productsIn,
 } from '../lib/catalog'
 
 const listLd = (name: string, path: string, crumbs: [string, string][], list: Family[]) => {
@@ -42,7 +42,7 @@ export const Shop = ({ sort, cat }: { sort: SortKey; cat?: string }) => {
           <p class="section__sub">{families.length} herbal products, hand-blended in Telangana, India. Free shipping across India.</p>
         </header>
         <Chips live cur={cat} />
-        <div class="toolbar"><span data-count>{shown} {shown === 1 ? 'product' : 'products'}</span><Sort cur={sort} /></div>
+        <div class="toolbar"><span data-shown>{shown} {shown === 1 ? 'product' : 'products'}</span><Sort cur={sort} /></div>
         <h2 class="sr-only">Products</h2>
         <div class="grid-products" data-shop-grid>
           {sortFamilies(families, sort).map((f, i) => (<ProductCard f={f} eager={i < 4} hidden={!!cat && f.category !== cat} />))}
@@ -54,8 +54,12 @@ export const Shop = ({ sort, cat }: { sort: SortKey; cat?: string }) => {
   )
 }
 
+const ROUTINE_IDS = ['shampoo', 'mask-powder', 'healthy-hair-kit', 'scalp-massager', 'hair-oil']
 export const CategoryPage = ({ c, sort }: { c: Category; sort: SortKey }) => {
   const list = families.filter((f) => f.category === c.slug)
+  /* categories with <= 2 products: every variant/pack becomes its own card */
+  const vcards = list.length <= 2 ? sortVariants(list.flatMap((f) => f.variants.map((v) => ({ f, v }))), sort) : []
+  const routine = ROUTINE_IDS.map((id) => families.find((f) => f.id === id)).filter((f): f is Family => !!f && f.category !== c.slug).slice(0, 4)
   return (
     <Layout title={`${SEO_CAT[c.slug]?.[0] || c.name} | Vyra Herbals`} desc={SEO_CAT[c.slug]?.[1] || c.blurb} active="categories" canonicalPath={`/category/${c.slug}`} ld={listLd(c.name, `/category/${c.slug}`, [['Categories', '/categories'], [c.name, `/category/${c.slug}`]], list)}>
       <div class="wrap">
@@ -65,9 +69,20 @@ export const CategoryPage = ({ c, sort }: { c: Category; sort: SortKey }) => {
           <p class="section__sub">{c.blurb}</p>
         </header>
         <Chips cur={c.slug} />
-        <div class="toolbar"><span>{list.length} {list.length === 1 ? 'product' : 'products'}</span><Sort cur={sort} /></div>
+        <div class="toolbar"><span>{vcards.length ? `${vcards.length} options` : `${list.length} ${list.length === 1 ? 'product' : 'products'}`}</span><Sort cur={sort} /></div>
         <h2 class="sr-only">{c.name} products</h2>
-        <Grid list={sortFamilies(list, sort)} />
+        {vcards.length > 0 ? (
+          <div class="grid-products" data-variant-grid>{vcards.map(({ f, v }, i) => (<VariantCard f={f} v={v} eager={i < 4} />))}</div>
+        ) : (
+          <Grid list={sortFamilies(list, sort)} />
+        )}
+        {vcards.length > 0 && routine.length > 0 && (
+          <section class="section section--tight routine-row" aria-labelledby="routine-row-title">
+            <h2 class="h2" id="routine-row-title">Complete the routine</h2>
+            <p class="section__sub">Pair it with a sulphate-free shampoo and a weekly mask for the full 3-step routine.</p>
+            <Grid list={routine} />
+          </section>
+        )}
         <RitualBanner />
       </div>
     </Layout>
@@ -231,7 +246,7 @@ export const ReviewsPage = ({ tab }: { tab: 'stories' | 'ba' }) => {
           <button type="button" class={tab === 'ba' ? 'is-on' : ''} data-tab="ba">Before &amp; after</button>
         </div>
         <div data-panel="stories" hidden={tab !== 'stories'}>
-          {site.testimonialShots.length > 0 && (<div class="tstack">{site.testimonialShots.map((s: string) => (<figure class="shot" data-zoom={s}><img src={s} alt="Customer testimonial" loading="lazy" /></figure>))}</div>)}
+          {site.testimonialShots.length > 0 && (<div class="tstack tstack--grid">{site.testimonialShots.map((s: string) => (<figure class="shot" data-zoom={s}><img src={s} alt="Customer testimonial" loading="lazy" /><figcaption class="shot__hint">Tap to enlarge</figcaption></figure>))}</div>)}
           <div class="reviews-page-grid">
             {testimonials.map((t) => (
               <article class="tcard"><span class="rating"><Icon n="star" />{t.rating.toFixed(1)}</span><p style="-webkit-line-clamp:unset">{t.text}</p><footer><span class="tcard__av">{t.name.charAt(0)}</span><span>{t.name}<small>Verified customer</small></span></footer></article>
@@ -240,7 +255,7 @@ export const ReviewsPage = ({ tab }: { tab: 'stories' | 'ba' }) => {
         </div>
         <div data-panel="ba" hidden={tab !== 'ba'}>
           <div class="grid-products">
-            {beforeAfter.map((s, i) => (<figure class="ba__item" style="width:auto" data-zoom={s}><img src={s} alt={`Before and after ${i + 1}`} loading="lazy" width="400" height="400" /></figure>))}
+            {beforeAfter.map((s, i) => (<figure class="ba__item ba__item--page" style="width:auto" data-zoom={s}><span class="ba-label ba-label--before">Before</span><span class="ba-label ba-label--after">After</span><img src={s} alt={`Before and after ${i + 1}`} loading="lazy" width="400" height="400" /><figcaption class="shot__hint">Tap to enlarge</figcaption></figure>))}
           </div>
         </div>
       </div>
@@ -286,6 +301,20 @@ export const AuthPanel = () => (
           <button type="button" class="btn btn--sm btn--outline" data-wauth-logout>Sign out</button>
         </div>
       </section>
+)
+
+export const QuizPage = () => (
+  <Layout title="Hair fall quiz: find your routine in 1 minute | Vyra Herbals" desc="Answer 5 quick questions and get a simple herbal routine suggestion for your hair. No sign-up or phone number needed." active="" canonicalPath="/hair-quiz">
+    <div class="wrap" style="max-width:720px">
+      <header class="page-head"><Crumbs items={[{ href: '/', label: 'Home' }, { label: 'Hair quiz' }]} /><h1 class="h2">Find your routine in 1 minute</h1><p class="section__sub">5 quick questions. No sign-up, no phone number. This is general hair-care guidance, not medical advice.</p></header>
+      <form class="quiz card-panel" id="hair-quiz" novalidate>
+        <div class="quiz__bar" aria-hidden="true"><i id="quiz-bar" style="width:0%"></i></div>
+        <div id="quiz-step" aria-live="polite"></div>
+        <noscript><p>The quiz needs JavaScript. You can <a href="/routine">read the 12-week routine</a> instead.</p></noscript>
+      </form>
+      <div class="card-panel quiz__result" id="quiz-result" hidden></div>
+    </div>
+  </Layout>
 )
 
 export const WishlistPage = () => (

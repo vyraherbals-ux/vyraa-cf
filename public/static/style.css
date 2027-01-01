@@ -1,4 +1,4 @@
-/* Vyra Herbals storefront styles. Developed by VJ. */
+/* Vyra Herbals storefront styles. Developed by SaViy Tech. */
 /* Self-hosted Archivo (variable 400-700): no third-party font request, no render-blocking CSS */
 @font-face{font-family:'Archivo';font-style:normal;font-weight:400 700;font-display:swap;src:url(/static/fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Archivo';font-style:normal;font-weight:400 700;font-display:swap;src:url(/static/fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -2097,3 +2097,102 @@ details.faq p { margin: 8px 0 0; line-height: 1.65; }
   .proof-panel img { height: auto; max-height: 100%; aspect-ratio: 1 / 1; object-fit: contain; object-position: center; }
   .unit-proof:hover .proof-panel img { transform: none; }
 }
+
+/* ---- round 12: reviews, cart totals, variant cards ---- */
+#reviews, .vrev, [id="reviews"] { scroll-margin-top: 92px; }
+.vrev__txt { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.vrev__txt.is-open { -webkit-line-clamp: unset; display: block; overflow: visible; }
+.vrev__more { margin: 4px 0 0; font-size: 13.5px; font-weight: 600; color: var(--leaf, #4b6b2a); text-decoration: underline; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.drawer__row--total { border-top: 1px dashed rgba(0,0,0,.18); margin-top: 6px; padding-top: 8px; font-size: 17px; font-weight: 700; }
+.drawer__row s { color: var(--muted); }
+.pcard__size { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.routine-row { margin-top: 28px; }
+
+.partner-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 6px; background: rgba(255,255,255,.92); color: #1b281e; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+/* ---- round 12: hero, header, nav ---- */
+.hero-unified__title { font-size: clamp(27px, 6.4vw, 44px); line-height: 1.1; }
+.hero-unified__title em { color: var(--terra); }
+.chip-sm { background: #ffe600; color: #1b281e; padding: 3px 9px; border-radius: 6px; letter-spacing: .1em; }
+.kit-hero__rating { font-size: 12.5px; font-weight: 600; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.kit-hero__rating b { font-weight: 800; }
+.unit-combo__checkout { border-top: 0; padding-top: 4px; }
+.unit-combo__actions { grid-template-columns: 1fr !important; }
+.btn--combo-buy { background: var(--terra); border-color: var(--terra); color: #fff; font-size: 16px; min-height: 52px; font-weight: 700; }
+.btn--combo-buy:hover { background: #a64d2e; border-color: #a64d2e; }
+.unit-combo__alt { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.ba-label { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(25,25,25,.88); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.ba-label--after { left: auto; right: 8px; background: #205c2e; }
+.proof-panel img { object-fit: contain; object-position: center; background: inherit; }
+.cats-mini--below { padding-top: 14px; padding-bottom: 6px; }
+/* opaque bottom nav + WhatsApp float sits above it */
+.bottomnav { background: #fffdf8; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -6px 18px -12px rgba(27,40,30,.35); }
+.wa-fab { bottom: calc(var(--nav-h) + 86px + env(safe-area-inset-bottom)); }
+body.has-buybar .wa-fab { bottom: calc(var(--nav-h) + 150px + env(safe-area-inset-bottom)); }
+@media (min-width: 880px) { .wa-fab, body.has-buybar .wa-fab { bottom: 24px; } body.has-buybar .wa-fab { bottom: 96px; } }
+/* sticky search: the search bar stays visible under the header while scrolling */
+.searchbar { position: sticky; top: 58px; z-index: 45; background: rgba(248,244,236,.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+/* desktop: one compact header row, search expands on demand */
+@media (min-width: 980px) {
+  .site-header__row { height: 54px; }
+  .nav-desktop { gap: 18px; font-size: 13.5px; flex: 1; justify-content: center; }
+  .searchbar { position: static; padding: 0; height: 0; overflow: visible; background: none; backdrop-filter: none; }
+  .searchbar .search { position: absolute; right: 150px; top: -46px; width: 40px; height: 40px; padding: 0; border-radius: 999px; overflow: hidden; transition: width .25s ease; z-index: 60; cursor: pointer; background: var(--paper); }
+  .searchbar .search > .icon { margin: 0 11px; flex: none; }
+  .searchbar .search input, .searchbar .search button { display: none; }
+  .searchbar .search:focus-within, .searchbar.is-open .search { width: 340px; padding: 4px 4px 4px 0; cursor: text; }
+  .searchbar .search:focus-within input, .searchbar.is-open .search input { display: block; }
+  .searchbar .search:focus-within button[type=submit], .searchbar.is-open .search button[type=submit] { display: inline-block; }
+  .searchbar .suggest { left: auto; right: 150px; width: 400px; top: 0; }
+  .searchbar > .wrap, .searchbar.wrap { position: relative; }
+}
+
+/* ---- round 12: PDP assurance, FAQ, kit comparison ---- */
+.pdp-assure { list-style: none; margin: 14px 0 4px; padding: 12px 14px; display: grid; gap: 8px; background: var(--sage, #eef1e6); border-radius: 14px; font-size: 13.5px; }
+.pdp-assure li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.35; }
+.pdp-assure .icon { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--leaf); }
+.kit-compare__scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); -webkit-overflow-scrolling: touch; }
+.kit-compare__table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13.5px; }
+.kit-compare__table th, .kit-compare__table td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--line); }
+.kit-compare__table thead th { font-weight: 700; background: #f6f2e8; position: sticky; top: 0; }
+.kit-compare__table thead a { text-decoration: underline; text-underline-offset: 2px; }
+.kit-compare__table tbody th { text-align: left; font-weight: 600; position: sticky; left: 0; background: var(--paper); }
+.kit-compare__table .is-cur { background: #fff8d6; }
+.kit-compare__table .yes { color: var(--leaf); font-weight: 800; }
+.kit-compare__table .no { color: #9aa094; }
+.kit-compare__price b { font-size: 16px; display: block; }
+.kit-compare__price small { color: var(--muted); font-size: 11.5px; }
+.pdp-faq .acc, .pdp-faq { max-width: 860px; }
+
+/* ---- round 12: testimonials, quiz, placeholders ---- */
+.shot__hint { display: block; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 0 8px; }
+.tstack--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; overflow: visible; margin-inline: 0; padding: 2px 0 14px; }
+.tstack--grid .shot { width: auto; }
+@media (min-width: 880px) {
+  .tstack--grid { grid-template-columns: repeat(3, minmax(320px, 360px)); justify-content: center; gap: 20px; }
+  .reviews-page-grid { grid-template-columns: repeat(3, 1fr); }
+  .ba__item--page { aspect-ratio: auto; }
+}
+.ba__item--page { position: relative; aspect-ratio: auto; cursor: zoom-in; }
+.ba__item--page img { aspect-ratio: 1; }
+.ba__item--page .ba-label { top: 10px; }
+.quiz { padding: 20px 18px; }
+.quiz__bar { height: 6px; background: #e4e0d6; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+.quiz__bar i { display: block; height: 100%; background: var(--leaf); transition: width .25s; }
+.quiz__n { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
+.quiz__f { border: 0; padding: 0; margin: 0 0 8px; display: grid; gap: 10px; }
+.quiz__f legend { font-family: var(--serif); font-size: 22px; line-height: 1.2; margin-bottom: 10px; }
+.quiz__opt { text-align: left; min-height: 50px; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.quiz__opt:hover, .quiz__opt:focus-visible { border-color: var(--ink); background: var(--sage); }
+.quiz__picks { display: grid; gap: 10px; margin: 14px 0; }
+.quiz__pick { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: inherit; }
+.quiz__pick img { border-radius: 10px; object-fit: cover; }
+.quiz__pick small { display: block; color: var(--muted); }
+.quiz__note { font-size: 12px; color: var(--muted); }
+.unit-combo__quiz { display: block; text-align: center; font-size: 13px; color: var(--muted); text-decoration: none; margin-top: 2px; }
+.unit-combo__quiz:hover { color: var(--ink); }
+/* no black boxes while images load on slow networks */
+img[loading=lazy], .pcard__media img, .kit-hero img, .proof-panel img, .gallery__slide img, .article__hero { background-color: #efe9da; }
+.pcard__media { background: #efe9da; }
+
+@media (min-width: 880px) { .wauth { max-width: 560px; } .wauth__form input { flex: 1 1 220px; } }

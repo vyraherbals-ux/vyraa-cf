@@ -321,12 +321,15 @@ export const reviewsForFamily = (f: Family) => f.variants.flatMap((v) => reviews
 /* ------------------------------------------------------------------ */
 /* helpers                                                             */
 /* ------------------------------------------------------------------ */
+const num = (n: unknown) => { const x = Number(n); return Number.isFinite(x) ? x : 0 }
 export const inr = (n: number) => {
-  const s = String(Math.round(n))
+  const s = String(Math.round(num(n)))
   if (s.length <= 3) return '\u20B9' + s
   return '\u20B9' + s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + s.slice(-3)
 }
-export const off = (p: Product) => (p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0)
+export const off = (p: Product) => (num(p.mrp) > num(p.price) && num(p.price) > 0 ? Math.round(((num(p.mrp) - num(p.price)) / num(p.mrp)) * 100) : 0)
+/** Savings vs MRP in rupees, never NaN / negative. */
+export const saved = (p: Product) => Math.max(0, num(p.mrp) - num(p.price))
 
 /** Short label for a variant, used on pills and in the cart. */
 export const variantLabel = (f: Family, v: Variant) => {
@@ -348,9 +351,17 @@ export type SortKey = 'featured' | 'best' | 'price-asc' | 'price-desc' | 'rating
 export const sortFamilies = (list: Family[], sort: SortKey) => {
   const l = [...list]
   if (sort === 'best') l.sort((a, b) => b.orders30 - a.orders30)
-  else if (sort === 'price-asc') l.sort((a, b) => a.minPrice - b.minPrice)
-  else if (sort === 'price-desc') l.sort((a, b) => b.minPrice - a.minPrice)
+  else if (sort === 'price-asc') l.sort((a, b) => num(a.def.product.price) - num(b.def.product.price) || a.title.localeCompare(b.title))
+  else if (sort === 'price-desc') l.sort((a, b) => num(b.def.product.price) - num(a.def.product.price) || a.title.localeCompare(b.title))
   else if (sort === 'rating') l.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
+  return l
+}
+
+export const sortVariants = <T extends { f: Family; v: Variant }>(list: T[], sort: SortKey): T[] => {
+  const l = [...list]
+  if (sort === 'price-asc') l.sort((a, b) => num(a.v.product.price) - num(b.v.product.price))
+  else if (sort === 'price-desc') l.sort((a, b) => num(b.v.product.price) - num(a.v.product.price))
+  else if (sort === 'best') l.sort((a, b) => (b.v.product.orders30 || 0) - (a.v.product.orders30 || 0))
   return l
 }
 
@@ -399,6 +410,20 @@ export const searchFamilies = (q: string) => {
     const hay = (f.title + ' ' + f.tagline + ' ' + (f.keywords || '') + ' ' + f.variants.map((v) => v.product.name + ' ' + v.product.desc).join(' ')).toLowerCase()
     return matchAll(hay, terms)
   })
+  /* rank: exact title/category/keyword phrase first (so "hair oil" lists oils before kits that merely contain oil) */
+  const phrase = terms.join(' ')
+  const score = (f: Family) => {
+    const t = f.title.toLowerCase(), k = (f.keywords || '').toLowerCase(), c = f.category.replace(/-/g, ' ')
+    let s = 0
+    if (t === phrase) s += 100
+    if (t.includes(phrase)) s += 60
+    if (c === phrase || c.includes(phrase)) s += 50
+    if (terms.every((x) => t.includes(x))) s += 30
+    if (k.includes(phrase)) s += 10
+    if (isBundle(f) || f.category === 'kits' || f.category === 'combos') s -= 5
+    return s + Math.min(5, f.orders30 / 200)
+  }
+  direct.sort((a, b) => score(b) - score(a))
   const ids = new Set(direct.map((f) => f.id))
   const extra: Family[] = []
   for (const c of searchConcerns(q)) for (const id of c.families) { const f = families.find((x) => x.id === id); if (f && !ids.has(f.id)) { ids.add(f.id); extra.push(f) } }

@@ -180,4 +180,4 @@ not from this repo or from a sandbox. `main` is not the deploy branch.
 
 ## Credits
 
-Developed by **VJ** (see `/humans.txt`).
+Developed by **[SaViy Tech](https://www.instagram.com/saviytech)** (see `/humans.txt`).

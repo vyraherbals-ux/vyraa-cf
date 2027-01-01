@@ -284,8 +284,8 @@ export const Layout = (p: LayoutProps) => {
           <title>{p.title}</title>
           <meta name="description" content={desc} />
           <meta name="theme-color" content="#f8f4ec" />
-          <meta name="author" content="VJ" />
-          <meta name="developer" content="VJ" />
+          <meta name="author" content="SaViy Tech" />
+          <meta name="developer" content="SaViy Tech" />
           <meta name="robots" content={rt.indexable ? (p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large') : 'noindex, nofollow'} />
           {rt.indexable && !p.noCanonical && !p.noindex ? <link rel="canonical" href={canonical} /> : null}
           <meta property="og:title" content={p.title} />
@@ -303,7 +303,7 @@ export const Layout = (p: LayoutProps) => {
           <link rel="icon" href="/static/img/brand/logo.webp" />
           {p.head}
           <link rel="preload" href="/static/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin="" />
-          <link rel="stylesheet" href="/static/style.css?v=20" />
+          <link rel="stylesheet" href="/static/style.css?v=21" />
           {p.ld ? <script type="application/ld+json">{json(p.ld)}</script> : null}
         </head>
         <body class={`${p.hideNav ? '' : 'has-bottom-nav'}${p.buybar ? ' has-buybar' : ''}`}>
@@ -359,9 +359,11 @@ export const Layout = (p: LayoutProps) => {
                   <p style="margin-top:14px">Experience the power of nature with our Vyra herbal hair care products, formulated to promote healthy, shiny and beautiful hair.</p>
                   <h4 style="margin-top:22px">Our delivery partners</h4>
                   <div class="partners">
-                    {['delhivery', 'xpressbees', 'ecom', 'dtdc'].map((d) => (
+                    {['delhivery', 'xpressbees'].map((d) => (
                       <img src={`/static/img/ship/${d}.webp`} alt={d} loading="lazy" height="26" />
                     ))}
+                    <span class="partner-chip">Amazon Shipping</span>
+                    <span class="partner-chip">Blue Dart</span>
                   </div>
                   <p style="margin-top:12px;font-size:12.5px">100% secure payments via Shiprocket</p>
                 </div>
@@ -405,7 +407,7 @@ export const Layout = (p: LayoutProps) => {
                 </div>
               </div>
               <div class="footer__legal">
-                <span>{'\u00A9'} 2026 Vyra Herbals. All rights reserved. <a class="footer__credit" href={`mailto:surisetti.dev@gmail.com?subject=${encodeURIComponent('Website development enquiry (seen on vyraherbals.com)')}&body=${encodeURIComponent('Hi VJ,\n\nI came across your work on the Vyra Herbals website (vyraherbals.com) and would like to talk about a project.\n\nName:\nWhat I need built:\nTimeline / budget:\n\nThanks!')}`} rel="author" title="Developed by VJ - click to email about a project"><span aria-hidden="true">&lt;/&gt;</span> Developed by VJ</a></span>
+                <span>{'\u00A9'} 2026 Vyra Herbals. All rights reserved. <a class="footer__credit" href="https://www.instagram.com/saviytech" target="_blank" rel="author noopener" title="Developed by SaViy Tech"><span aria-hidden="true">&lt;/&gt;</span> Developed by SaViy Tech</a></span>
                 <span><a href="/privacy-policy">Privacy</a> {'\u00B7'} <a href="/terms-conditions">Terms</a> {'\u00B7'} <a href="/shipping-policy">Shipping</a> {'\u00B7'} <a href="/refund-policy">Refunds</a></span>
               </div>
             </div>
@@ -474,7 +476,7 @@ export const Layout = (p: LayoutProps) => {
             <script id="vyra-analytics" type="application/json">{json(rt.analytics)}</script>
           ) : null}
           <script src="/static/analytics.js?v=4" defer />
-          <script src="/static/app.js?v=26" defer />
+          <script src="/static/app.js?v=27" defer />
           <script src="/static/checkout.js?v=13" defer />
         </body>
       </html>

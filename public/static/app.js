@@ -1,7 +1,7 @@
 /* Vyra Herbals - front-end behaviour (no dependencies) */
 (function () {
   'use strict';
-  try { console.log('%c</> %cDeveloped by VJ %c| Vyra Herbals storefront', 'color:#2d7a3a;font-weight:700', 'color:#1b281e;font-weight:700', 'color:#667064'); } catch (e) {}
+  try { console.log('%c</> %cDeveloped by SaViy Tech %c| Vyra Herbals storefront', 'color:#2d7a3a;font-weight:700', 'color:#1b281e;font-weight:700', 'color:#667064'); } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var DATA = { items: {}, families: [], whatsapp: '', checkoutUrl: '' };
@@ -340,6 +340,9 @@
   function initSearch() {
     trackSearchPage();
     var q = $('#q'), box = $('#suggest'); if (!q || !box) return;
+    var sbar = $('.searchbar'), sico = sbar && $('.search > .icon', sbar);
+    if (sico) sico.addEventListener('click', function () { if (window.innerWidth >= 980) { sbar.classList.add('is-open'); q.focus(); } });
+    document.addEventListener('click', function (e) { if (sbar && !e.target.closest('.searchbar') && !q.value) sbar.classList.remove('is-open'); });
     var KEY = 'vyra_recent_q';
     function recent() { try { return JSON.parse(localStorage.getItem(KEY) || '[]').slice(0, 5); } catch (e) { return []; } }
     function remember(v) { v = (v || '').trim(); if (v.length < 2) return; try { var r = recent().filter(function (x) { return x !== v; }); r.unshift(v); localStorage.setItem(KEY, JSON.stringify(r.slice(0, 5))); } catch (e) {} }
@@ -630,6 +633,8 @@
     if (t.closest('[data-close]')) { closeAll(); return; }
     var wB = t.closest('[data-wish]');
     if (wB) { e.preventDefault(); wishToggle(wB.getAttribute('data-wish')); return; }
+    var buyB = t.closest('[data-buy-now]');
+    if (buyB) { e.preventDefault(); add(buyB.getAttribute('data-buy-now')); openPanel('cart'); return; }
     var addB = t.closest('[data-add]');
     if (addB) { add(addB.getAttribute('data-add')); toast('Added to your cart', true); return; }
     var q = t.closest('[data-q]');

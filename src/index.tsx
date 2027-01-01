@@ -1,4 +1,4 @@
-/* Vyra Herbals storefront. Developed by VJ. */
+/* Vyra Herbals storefront. Developed by SaViy Tech. */
 import { Hono } from 'hono'
 import { setRuntime, runtime, withDefaults, type Bindings } from './env'
 import { withSettings } from './lib/settings'
@@ -63,7 +63,7 @@ app.use('*', async (c, next) => {
 })
 
 /* Machine-readable endpoints (edge cached; never empty on failure) */
-app.get('/humans.txt', (c) => c.text('/* TEAM */\nDeveloper: VJ\nContact: surisetti.dev@gmail.com\nRole: design, engineering and the order pipeline of this storefront\n\n/* SITE */\nStack: Hono, Cloudflare Pages, Supabase, Shiprocket Checkout, iCarry, Meta WhatsApp Cloud API\nDeveloped by VJ\n', 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }))
+app.get('/humans.txt', (c) => c.text('/* TEAM */\nDeveloper: SaViy Tech\nContact: https://www.instagram.com/saviytech\nRole: design, engineering and the order pipeline of this storefront\n\n/* SITE */\nStack: Hono, Cloudflare Pages, Supabase, Shiprocket Checkout, iCarry, Meta WhatsApp Cloud API\nDeveloped by VJ\n', 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }))
 app.get('/robots.txt', (c) => c.text(robotsTxt(runtime()), 200, { 'Cache-Control': 'public, max-age=300, s-maxage=3600' }))
 app.get('/sitemap.xml', (c) => {
   const rt = runtime()

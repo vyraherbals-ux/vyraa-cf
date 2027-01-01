@@ -17,6 +17,7 @@ const JOURNAL = [
 export const Home = () => {
   const kit = productBySlug('vyra-healthy-hair-kit')!
   const oil = productBySlug('VYRA-OIL-100')!
+  const kitFam = families.find((f) => f.id === 'healthy-hair-kit')
   const best = bestSellers().slice(0, 8)
   return (
     <Layout
@@ -31,28 +32,14 @@ export const Home = () => {
         { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Vyra Herbals', url: runtime().siteOrigin + '/', inLanguage: 'en-IN', potentialAction: { '@type': 'SearchAction', target: runtime().siteOrigin + '/search?q={search_term_string}', 'query-input': 'required name=search_term_string' } },
       ]}
     >
-      {/* 1. Category circular rail (kept above the hero, as originally designed) */}
-      <section class="cats-mini wrap" aria-label="Shop by category">
-        <div class="cats-mini__rail">
-          {categories.map((c) => (
-            <a class="cat-item" href={`/category/${c.slug}`}>
-              <div class="cat-item__avatar">
-                <img src={c.image} alt={c.name} width="52" height="52" loading="eager" />
-              </div>
-              <span class="cat-item__title">{c.name}</span>
-            </a>
-          ))}
-        </div>
-      </section>
-
       {/* 2. Hero Section: Unified Interactive Before/After Proof & Combo Routine Console */}
       <section class="hero-unified wrap" aria-labelledby="hero-title">
         <div class="hero-unified__head">
           <h1 class="hero-unified__title" id="hero-title">
-            Truth in <em>every drop.</em>
+            A simple <em>3-step herbal routine</em> for hair fall
           </h1>
           <p class="hero-unified__sub">
-            Real customer transformations from our 3-step botanical hair routine. <a href="/routine" class="hero-unified__link">See the 12-week routine</a>
+            Herbal oil, sulphate-free shampoo and a weekly mask. Real customer photos below. <a href="/routine" class="hero-unified__link">See the 12-week routine</a>
           </p>
         </div>
 
@@ -74,12 +61,14 @@ export const Home = () => {
             <div class="unit-proof">
               <div class="unit-proof__images">
                 <div class="proof-panel proof-panel--before" data-zoom="/static/img/hero/hero-ba-1-1040.webp" role="button" tabindex="0" aria-label="View the first transformation photo full size">
+                  <span class="ba-label ba-label--before">Before</span>
                   <picture>
                     <source type="image/avif" srcset="/static/img/hero/hero-ba-1-360.avif 360w, /static/img/hero/hero-ba-1-520.avif 520w, /static/img/hero/hero-ba-1-760.avif 760w, /static/img/hero/hero-ba-1-1040.avif 1040w" sizes="(min-width: 880px) 280px, 46vw" />
                     <img src="/static/img/hero/hero-ba-1-520.webp" srcset="/static/img/hero/hero-ba-1-360.webp 360w, /static/img/hero/hero-ba-1-520.webp 520w, /static/img/hero/hero-ba-1-760.webp 760w, /static/img/hero/hero-ba-1-1040.webp 1040w" sizes="(min-width: 880px) 280px, 46vw" alt="Customer before and after: hair fall and thinning improved with the Vyra routine" width="520" height="520" decoding="async" fetchpriority="high" />
                   </picture>
                 </div>
                 <div class="proof-panel proof-panel--after" data-zoom="/static/img/hero/hero-ba-2-1040.webp" role="button" tabindex="0" aria-label="View the second transformation photo full size">
+                  <span class="ba-label ba-label--after">After</span>
                   <picture>
                     <source type="image/avif" srcset="/static/img/hero/hero-ba-2-360.avif 360w, /static/img/hero/hero-ba-2-520.avif 520w, /static/img/hero/hero-ba-2-760.avif 760w, /static/img/hero/hero-ba-2-1040.avif 1040w" sizes="(min-width: 880px) 280px, 46vw" />
                     <img src="/static/img/hero/hero-ba-2-520.webp" srcset="/static/img/hero/hero-ba-2-360.webp 360w, /static/img/hero/hero-ba-2-520.webp 520w, /static/img/hero/hero-ba-2-760.webp 760w, /static/img/hero/hero-ba-2-1040.webp 1040w" sizes="(min-width: 880px) 280px, 46vw" alt="Customer before and after: visible new growth and density with the Vyra routine" width="520" height="520" decoding="async" loading="eager" fetchpriority="high" />
@@ -104,6 +93,7 @@ export const Home = () => {
                   <span class="chip-sm">3-STEP KIT</span>
                   <span class="kit-hero__name">{kit.name}</span>
                   <span class="kit-hero__price"><b>{inr(kit.price)}</b>{kit.mrp && <s>{inr(kit.mrp)}</s>}<em>{off(kit)}% OFF</em></span>
+                  {kitFam && kitFam.reviewCount > 0 && (<span class="kit-hero__rating" aria-label={`Rated ${kitFam.rating.toFixed(1)} out of 5 from ${kitFam.reviewCount} reviews`}>{'\u2605'} <b>{kitFam.rating.toFixed(1)}</b> ({kitFam.reviewCount} reviews)</span>)}
                 </span>
               </a>
               <div class="unit-combo__meta">
@@ -114,14 +104,11 @@ export const Home = () => {
               {/* Product Card Actions */}
               <div class="unit-combo__checkout">
                 <div class="unit-combo__actions">
-                  <button type="button" class="btn btn--block btn--combo-primary" data-add={kit.slug}>
-                    <Icon n="bag" /> Add to cart
+                  <button type="button" class="btn btn--block btn--combo-buy" data-buy-now={kit.slug} id="hero-cta">
+                    Get the Kit &mdash; {inr(kit.price)}
                   </button>
-                  <a class="btn btn--block btn--combo-buy" href={`/product/${kit.slug}`}>
-                    Buy now
-                  </a>
                 </div>
-                <a class="unit-combo__alt" href="/product/VYRA-OIL-100">New to Vyra? Start with Hair Oil &mdash; {inr(oil.price)} <Icon n="arrow" /></a>
+                <a class="unit-combo__alt" href="/product/VYRA-OIL-100">Try Hair Oil first &mdash; {inr(oil.price)} <Icon n="arrow" /></a>
                 <div class="unit-combo__trust-badges">
                   <span><Icon n="truck" /> Free India Delivery</span>
                   <span><Icon n="leaf" /> 100% Herbal</span>
@@ -134,6 +121,20 @@ export const Home = () => {
       </section>
 
 
+
+      {/* Category strip (below the hero) */}
+      <section class="cats-mini cats-mini--below wrap" aria-label="Shop by category">
+        <div class="cats-mini__rail">
+          {categories.map((c) => (
+            <a class="cat-item" href={`/category/${c.slug}`}>
+              <div class="cat-item__avatar">
+                <img src={c.image} alt={c.name} width="52" height="52" loading="eager" />
+              </div>
+              <span class="cat-item__title">{c.name}</span>
+            </a>
+          ))}
+        </div>
+      </section>
 
       {/* 2b. social proof strip (verified figures only) */}
       <section class="trustbar wrap" aria-label="Why customers trust Vyra">

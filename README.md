@@ -45,6 +45,17 @@ never stranded.
 The cutover has not happened. This repo is a finished replacement for the front
 of house, waiting for the commerce path to move onto Cloudflare.
 
+## Storefront round 12 (PR: fix/p0-p1-storefront-saviy)
+
+- Hero: problem-led H1, one primary CTA (live kit price), secondary "Try Hair Oil first", category strip below hero, live `★ rating (n reviews)` beside the kit price.
+- Shop/categories: NaN guards (`num/inr/off/saved` in `src/lib/catalog.ts`), price sort by default variant, variant cards for categories with 2 or fewer products, "Complete the routine" row, search ranking (title > category > keywords).
+- Cart drawer: live count, MRP total, discount vs MRP, one "Total to pay". Buy bar shows qty x price.
+- PDP: kit comparison table (kits only), FAQ accordion (+ FAQPage JSON-LD), delivery 7-12 working days, COD/returns summary.
+- New route `/hair-quiz`: 5 questions, result without a phone gate.
+- Testimonials: 3-column desktop grid, HTML Before/After badges, "Tap to enlarge".
+- `/order-placed` shows only the AWB (tracking link + copy).
+- Footer: Shiprocket checkout, Amazon Shipping / Blue Dart; unsupported certification claims removed.
+
 ## How it works
 
 ### The rules

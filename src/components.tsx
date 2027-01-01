@@ -509,7 +509,7 @@ export const Layout = (p: LayoutProps) => {
           ) : null}
           <script src="/static/analytics.js?v=4" defer />
           <script src="/static/app.js?v=29" defer />
-          <script src="/static/checkout.js?v=13" defer />
+          <script src="/static/checkout.js?v=14" defer />
         </body>
       </html>
     </>

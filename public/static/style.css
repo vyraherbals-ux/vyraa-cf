@@ -2146,3 +2146,53 @@ body.has-buybar .wa-fab { bottom: calc(var(--nav-h) + 150px + env(safe-area-inse
   .searchbar .suggest { left: auto; right: 150px; width: 400px; top: 0; }
   .searchbar > .wrap, .searchbar.wrap { position: relative; }
 }
+
+/* ---- round 12: PDP assurance, FAQ, kit comparison ---- */
+.pdp-assure { list-style: none; margin: 14px 0 4px; padding: 12px 14px; display: grid; gap: 8px; background: var(--sage, #eef1e6); border-radius: 14px; font-size: 13.5px; }
+.pdp-assure li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.35; }
+.pdp-assure .icon { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--leaf); }
+.kit-compare__scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); -webkit-overflow-scrolling: touch; }
+.kit-compare__table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13.5px; }
+.kit-compare__table th, .kit-compare__table td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--line); }
+.kit-compare__table thead th { font-weight: 700; background: #f6f2e8; position: sticky; top: 0; }
+.kit-compare__table thead a { text-decoration: underline; text-underline-offset: 2px; }
+.kit-compare__table tbody th { text-align: left; font-weight: 600; position: sticky; left: 0; background: var(--paper); }
+.kit-compare__table .is-cur { background: #fff8d6; }
+.kit-compare__table .yes { color: var(--leaf); font-weight: 800; }
+.kit-compare__table .no { color: #9aa094; }
+.kit-compare__price b { font-size: 16px; display: block; }
+.kit-compare__price small { color: var(--muted); font-size: 11.5px; }
+.pdp-faq .acc, .pdp-faq { max-width: 860px; }
+
+/* ---- round 12: testimonials, quiz, placeholders ---- */
+.shot__hint { display: block; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 0 8px; }
+.tstack--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; overflow: visible; margin-inline: 0; padding: 2px 0 14px; }
+.tstack--grid .shot { width: auto; }
+@media (min-width: 880px) {
+  .tstack--grid { grid-template-columns: repeat(3, minmax(320px, 360px)); justify-content: center; gap: 20px; }
+  .reviews-page-grid { grid-template-columns: repeat(3, 1fr); }
+  .ba__item--page { aspect-ratio: auto; }
+}
+.ba__item--page { position: relative; aspect-ratio: auto; cursor: zoom-in; }
+.ba__item--page img { aspect-ratio: 1; }
+.ba__item--page .ba-label { top: 10px; }
+.quiz { padding: 20px 18px; }
+.quiz__bar { height: 6px; background: #e4e0d6; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+.quiz__bar i { display: block; height: 100%; background: var(--leaf); transition: width .25s; }
+.quiz__n { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
+.quiz__f { border: 0; padding: 0; margin: 0 0 8px; display: grid; gap: 10px; }
+.quiz__f legend { font-family: var(--serif); font-size: 22px; line-height: 1.2; margin-bottom: 10px; }
+.quiz__opt { text-align: left; min-height: 50px; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.quiz__opt:hover, .quiz__opt:focus-visible { border-color: var(--ink); background: var(--sage); }
+.quiz__picks { display: grid; gap: 10px; margin: 14px 0; }
+.quiz__pick { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: inherit; }
+.quiz__pick img { border-radius: 10px; object-fit: cover; }
+.quiz__pick small { display: block; color: var(--muted); }
+.quiz__note { font-size: 12px; color: var(--muted); }
+.unit-combo__quiz { display: block; text-align: center; font-size: 13px; color: var(--muted); text-decoration: none; margin-top: 2px; }
+.unit-combo__quiz:hover { color: var(--ink); }
+/* no black boxes while images load on slow networks */
+img[loading=lazy], .pcard__media img, .kit-hero img, .proof-panel img, .gallery__slide img, .article__hero { background-color: #efe9da; }
+.pcard__media { background: #efe9da; }
+
+@media (min-width: 880px) { .wauth { max-width: 560px; } .wauth__form input { flex: 1 1 220px; } }

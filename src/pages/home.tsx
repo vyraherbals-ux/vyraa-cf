@@ -108,6 +108,7 @@ export const Home = () => {
                     Get the Kit &mdash; {inr(kit.price)}
                   </button>
                 </div>
+                <a class="unit-combo__quiz" href="/hair-quiz">Not sure? Take the 1-minute hair quiz <Icon n="arrow" /></a>
                 <a class="unit-combo__alt" href="/product/VYRA-OIL-100">Try Hair Oil first &mdash; {inr(oil.price)} <Icon n="arrow" /></a>
                 <div class="unit-combo__trust-badges">
                   <span><Icon n="truck" /> Free India Delivery</span>

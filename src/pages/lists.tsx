@@ -246,7 +246,7 @@ export const ReviewsPage = ({ tab }: { tab: 'stories' | 'ba' }) => {
           <button type="button" class={tab === 'ba' ? 'is-on' : ''} data-tab="ba">Before &amp; after</button>
         </div>
         <div data-panel="stories" hidden={tab !== 'stories'}>
-          {site.testimonialShots.length > 0 && (<div class="tstack">{site.testimonialShots.map((s: string) => (<figure class="shot" data-zoom={s}><img src={s} alt="Customer testimonial" loading="lazy" /></figure>))}</div>)}
+          {site.testimonialShots.length > 0 && (<div class="tstack tstack--grid">{site.testimonialShots.map((s: string) => (<figure class="shot" data-zoom={s}><img src={s} alt="Customer testimonial" loading="lazy" /><figcaption class="shot__hint">Tap to enlarge</figcaption></figure>))}</div>)}
           <div class="reviews-page-grid">
             {testimonials.map((t) => (
               <article class="tcard"><span class="rating"><Icon n="star" />{t.rating.toFixed(1)}</span><p style="-webkit-line-clamp:unset">{t.text}</p><footer><span class="tcard__av">{t.name.charAt(0)}</span><span>{t.name}<small>Verified customer</small></span></footer></article>
@@ -255,7 +255,7 @@ export const ReviewsPage = ({ tab }: { tab: 'stories' | 'ba' }) => {
         </div>
         <div data-panel="ba" hidden={tab !== 'ba'}>
           <div class="grid-products">
-            {beforeAfter.map((s, i) => (<figure class="ba__item" style="width:auto" data-zoom={s}><img src={s} alt={`Before and after ${i + 1}`} loading="lazy" width="400" height="400" /></figure>))}
+            {beforeAfter.map((s, i) => (<figure class="ba__item ba__item--page" style="width:auto" data-zoom={s}><span class="ba-label ba-label--before">Before</span><span class="ba-label ba-label--after">After</span><img src={s} alt={`Before and after ${i + 1}`} loading="lazy" width="400" height="400" /><figcaption class="shot__hint">Tap to enlarge</figcaption></figure>))}
           </div>
         </div>
       </div>
@@ -301,6 +301,20 @@ export const AuthPanel = () => (
           <button type="button" class="btn btn--sm btn--outline" data-wauth-logout>Sign out</button>
         </div>
       </section>
+)
+
+export const QuizPage = () => (
+  <Layout title="Hair fall quiz: find your routine in 1 minute | Vyra Herbals" desc="Answer 5 quick questions and get a simple herbal routine suggestion for your hair. No sign-up or phone number needed." active="" canonicalPath="/hair-quiz">
+    <div class="wrap" style="max-width:720px">
+      <header class="page-head"><Crumbs items={[{ href: '/', label: 'Home' }, { label: 'Hair quiz' }]} /><h1 class="h2">Find your routine in 1 minute</h1><p class="section__sub">5 quick questions. No sign-up, no phone number. This is general hair-care guidance, not medical advice.</p></header>
+      <form class="quiz card-panel" id="hair-quiz" novalidate>
+        <div class="quiz__bar" aria-hidden="true"><i id="quiz-bar" style="width:0%"></i></div>
+        <div id="quiz-step" aria-live="polite"></div>
+        <noscript><p>The quiz needs JavaScript. You can <a href="/routine">read the 12-week routine</a> instead.</p></noscript>
+      </form>
+      <div class="card-panel quiz__result" id="quiz-result" hidden></div>
+    </div>
+  </Layout>
 )
 
 export const WishlistPage = () => (

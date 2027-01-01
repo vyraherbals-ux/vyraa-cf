@@ -225,8 +225,8 @@ export const FAQS: { group: string; items: [string, string][] }[] = [
   ] },
   { group: 'Using our products', items: [
     ['How long do the products take to show results?', 'Some customers notice less hair fall in as little as 4 weeks. Complete results can take 4 to 6 months because our products are natural and work differently for each person. Consistent use matters most.'],
-    ['How often should I apply the hair oil?', 'Use it 1 to 2 times a week. The oil is thick and rich, so a small amount is enough.'],
-    ['Can I leave the oil on overnight?', 'Yes. We recommend applying it before bed and leaving it overnight. It is non-sticky and non-greasy, so you can use it every day if you like.'],
+    ['How often should I apply the hair oil?', 'Use it 2 to 3 times a week. The oil is thick and rich, so a small amount is enough.'],
+    ['Can I leave the oil on overnight?', 'Yes. We recommend applying it before bed and leaving it overnight. Wash it out the next morning with a mild sulphate-free shampoo.'],
     ['Will the colour or fragrance of the oil change?', 'It can. The oil is made with natural ingredients, so its colour and fragrance may vary slightly from batch to batch without affecting how well it works.'],
     ['Does the shampoo contain harmful chemicals?', 'No. Vyra Herbal Shampoo is free from SLS, SLES, silicones and parabens.'],
     ['Can men and women both use Vyra products?', 'Yes. All Vyra Herbals products are formulated for both men and women.'],

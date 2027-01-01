@@ -247,7 +247,7 @@
     if (localStorage.getItem(LKEY)) resume();
     if (!box) return;
     fetch('/api/auth/status').then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.otp) { if (!wishIn) box.hidden = true; var off = $('#acct-off'); if (off && !wishIn) off.hidden = false; return; }
+      if (!j || !j.otp) { if (!wishIn) { box.hidden = true; var ws = $('#wish-sub'); if (ws) ws.textContent = 'Saved on this device. Mobile sign-in is not available right now.'; } var off = $('#acct-off'); if (off && !wishIn) off.hidden = false; return; }
       if (!wishIn) authUi(null);
     }).catch(function () { box.hidden = true; });
     var phoneF = $('[data-wauth-phone]', box), codeF = $('[data-wauth-code]', box), msg = $('[data-wauth-msg]', box), vid = '', mobile = '';
@@ -611,6 +611,45 @@
     function go() { if (!location.hash) return; var el = null; try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} if (el) el.scrollIntoView({ block: 'start' }); }
     if (location.hash === '#reviews') { go(); window.addEventListener('load', function () { setTimeout(go, 150); }); }
   }
+  /* hair quiz: 5 questions, result shown straight away (no phone gate) */
+  function initQuiz() {
+    var form = $('#hair-quiz'); if (!form) return;
+    var step = $('#quiz-step'), bar = $('#quiz-bar'), res = $('#quiz-result');
+    var Q = [
+      { k: 'concern', q: 'What bothers you most right now?', o: [['fall', 'Hair fall on the comb or in the shower'], ['thin', 'Thin or slow-growing hair'], ['dandruff', 'Dandruff or an itchy scalp'], ['dry', 'Dry, frizzy or damaged hair']] },
+      { k: 'since', q: 'How long has it been going on?', o: [['new', 'Less than 3 months'], ['mid', '3 to 12 months'], ['long', 'More than a year']] },
+      { k: 'scalp', q: 'How does your scalp feel by evening?', o: [['oily', 'Oily'], ['normal', 'Normal'], ['dry', 'Dry or tight']] },
+      { k: 'oiling', q: 'How often do you oil your hair now?', o: [['never', 'Hardly ever'], ['some', 'Once a week'], ['often', '2 to 3 times a week']] },
+      { k: 'start', q: 'How would you like to start?', o: [['kit', 'The complete 3-step routine'], ['oil', 'Just the hair oil first']] }
+    ];
+    var A = {}, i = 0;
+    function draw() {
+      bar.style.width = Math.round(i / Q.length * 100) + '%';
+      var q = Q[i];
+      step.innerHTML = '<p class="quiz__n">Question ' + (i + 1) + ' of ' + Q.length + '</p><fieldset class="quiz__f"><legend>' + esc(q.q) + '</legend>' +
+        q.o.map(function (o) { return '<button type="button" class="quiz__opt" data-v="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('') + '</fieldset>' +
+        (i ? '<button type="button" class="linkbtn" data-back>Back</button>' : '');
+    }
+    function item(sku) { var it = DATA.items[sku]; return it ? '<a class="quiz__pick" href="' + it.u + '"><img src="' + it.i + '" alt="" width="72" height="72"><span><b>' + esc(it.n) + '</b><small>' + inr(it.p) + (it.m > it.p ? ' <s>' + inr(it.m) + '</s>' : '') + '</small></span></a>'; }
+    function done() {
+      bar.style.width = '100%'; form.hidden = true; res.hidden = false;
+      var main = A.start === 'oil' ? 'VYRA-OIL-100' : 'vyra-healthy-hair-kit';
+      var why = { fall: 'For hair fall, a steady scalp routine matters most: warm herbal oil massage, a gentle sulphate-free wash and patience.', thin: 'For thin, slow-growing hair, scalp massage and consistency over 12 weeks do most of the work.', dandruff: 'For an itchy or flaky scalp, keep the scalp clean and well massaged. If it is severe or persistent, please see a dermatologist.', dry: 'For dry or damaged hair, oil before washing, wash mildly and detangle gently from the tips.' }[A.concern];
+      var freq = A.oiling === 'often' ? 'You already oil often. Keep it at 2 to 3 times a week.' : 'Aim for oil 2 to 3 times a week, left on 1 to 2 hours before the wash.';
+      var tip = A.scalp === 'oily' ? 'With an oily scalp, wash the oil out the same day.' : A.scalp === 'dry' ? 'With a dry scalp, leave the oil on a little longer or overnight.' : '';
+      res.innerHTML = '<h2 class="h2">Your suggested routine</h2><p>' + why + '</p><p>' + freq + ' ' + tip + ' Give it 12 weeks (90 days) before you judge it; results vary from person to person.</p>' +
+        '<div class="quiz__picks">' + item(main) + (main === 'VYRA-OIL-100' ? item('vyra-healthy-hair-kit') : item('VYRA-OIL-100')) + '</div>' +
+        '<div class="result-actions"><button type="button" class="btn" data-buy-now="' + main + '">Add to cart</button><a class="btn btn--outline" href="/routine">See the 12-week routine</a></div>' +
+        '<p class="quiz__note">This is general hair-care guidance, not medical advice.</p>';
+      try { if (window.VyraTrack && window.VyraTrack.enabled) window.VyraTrack.track('quiz_complete', { ga: { concern: A.concern } }); } catch (e) {}
+    }
+    form.addEventListener('click', function (e) {
+      var o = e.target.closest('.quiz__opt'), b = e.target.closest('[data-back]');
+      if (o) { A[Q[i].k] = o.dataset.v; i++; if (i >= Q.length) done(); else draw(); }
+      else if (b) { i = Math.max(0, i - 1); draw(); }
+    });
+    draw();
+  }
   function initReviewSort() {
     var sel = $('[data-review-sort]'), list = $('[data-review-list]'); if (!sel || !list) return;
     sel.addEventListener('change', function () {
@@ -750,5 +789,5 @@
   }
 
 
-  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initReadMore(); initHashScroll(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
+  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initReadMore(); initHashScroll(); initQuiz(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
 })();

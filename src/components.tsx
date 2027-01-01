@@ -166,6 +166,38 @@ export const ProductCard = ({ f, eager, hidden }: { f: Family; eager?: boolean; 
   )
 }
 
+/** Kit comparison: what is inside each kit, price, saving (live from the catalog). */
+export const KitCompare = ({ current }: { current?: string }) => {
+  const ids = ['healthy-hair-kit', 'hair-growth-kit', 'hair-care-kit', 'scalp-care-kit', 'all-in-one-kit']
+  const kits = ids.map((id) => families.find((f) => f.id === id)).filter((f): f is Family => !!f)
+  const items = ['Herbal hair oil', 'Herbal shampoo', 'Hair mask powder', 'Rosemary leaves', 'Neem comb', 'Scalp massager']
+  const has = (f: Family, k: string) => {
+    const t = (f.def.product.desc + ' ' + includesOf(f.def.product).join(' ') + ' ' + f.tagline).toLowerCase()
+    const w = k.toLowerCase()
+    if (w.includes('oil')) return /oil/.test(t)
+    if (w.includes('shampoo')) return /shampoo/.test(t)
+    if (w.includes('mask')) return /mask/.test(t)
+    if (w.includes('rosemary')) return /rosemary/.test(t)
+    if (w.includes('comb')) return /comb/.test(t)
+    if (w.includes('massager')) return /massager/.test(t)
+    return false
+  }
+  return (
+    <section class="section section--tight kit-compare" aria-labelledby="kc-title">
+      <h2 class="h2" id="kc-title">Compare the kits</h2>
+      <div class="kit-compare__scroll" tabindex="0" role="region" aria-label="Kit comparison table, scroll sideways on small screens">
+        <table class="kit-compare__table">
+          <thead><tr><th scope="col">What you get</th>{kits.map((f) => (<th scope="col" class={f.id === current ? 'is-cur' : ''}><a href={`/product/${f.def.slug}`}>{f.title}</a></th>))}</tr></thead>
+          <tbody>
+            {items.map((k) => (<tr><th scope="row">{k}</th>{kits.map((f) => (<td class={f.id === current ? 'is-cur' : ''}>{has(f, k) ? <span class="yes" aria-label="Included">{'\u2713'}</span> : <span class="no" aria-label="Not included">{'\u2013'}</span>}</td>))}</tr>))}
+            <tr class="kit-compare__price"><th scope="row">Price</th>{kits.map((f) => (<td class={f.id === current ? 'is-cur' : ''}><b>{inr(f.def.product.price)}</b>{off(f.def.product) > 0 && <small>{off(f.def.product)}% off MRP</small>}</td>))}</tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
 /** One card per variant/pack (used on categories with <= 2 products). Links to the canonical product with the variant preselected. */
 export const VariantCard = ({ f, v, eager }: { f: Family; v: Variant; eager?: boolean }) => {
   const p = v.product
@@ -303,7 +335,7 @@ export const Layout = (p: LayoutProps) => {
           <link rel="icon" href="/static/img/brand/logo.webp" />
           {p.head}
           <link rel="preload" href="/static/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin="" />
-          <link rel="stylesheet" href="/static/style.css?v=21" />
+          <link rel="stylesheet" href="/static/style.css?v=23" />
           {p.ld ? <script type="application/ld+json">{json(p.ld)}</script> : null}
         </head>
         <body class={`${p.hideNav ? '' : 'has-bottom-nav'}${p.buybar ? ' has-buybar' : ''}`}>
@@ -476,7 +508,7 @@ export const Layout = (p: LayoutProps) => {
             <script id="vyra-analytics" type="application/json">{json(rt.analytics)}</script>
           ) : null}
           <script src="/static/analytics.js?v=4" defer />
-          <script src="/static/app.js?v=27" defer />
+          <script src="/static/app.js?v=29" defer />
           <script src="/static/checkout.js?v=13" defer />
         </body>
       </html>

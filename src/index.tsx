@@ -11,7 +11,7 @@ import { robotsTxt, sitemapXml, feedXml } from './seo'
 import { ReturnPage, OrderPlaced, PaymentFailed } from './pages/checkout'
 import { Home } from './pages/home'
 import { ProductPage, NotFound } from './pages/product'
-import { Shop, CategoryPage, CategoriesPage, ConcernsPage, ConcernPage, Search, BestSellers, ReviewsPage, TrackOrder, WishlistPage, AccountPage } from './pages/lists'
+import { Shop, CategoryPage, CategoriesPage, ConcernsPage, ConcernPage, Search, BestSellers, ReviewsPage, QuizPage, TrackOrder, WishlistPage, AccountPage } from './pages/lists'
 import { PrivacyPolicy, Terms, ShippingPolicy, RefundPolicy, Faqs, RoutinePage, About, AppPage, Contact, BlogList, BlogPost, blogBySlug } from './pages/content'
 import { familyOfSlug, productBySlug, categoryBySlug, concernBySlug, site, type SortKey } from './lib/catalog'
 
@@ -109,6 +109,7 @@ app.get('/search', (c) => c.html(<Search q={(c.req.query('q') || c.req.query('se
 app.get('/best-sellers', (c) => c.html(<BestSellers tab={c.req.query('tab') === 'new' ? 'new' : 'best'} />))
 app.get('/new-launches', (c) => c.redirect('/best-sellers?tab=new'))
 /* /testimonials is the canonical URL (the live site and its sitemap already use it, so rankings carry over); /reviews 301s to it. */
+app.get('/hair-quiz', (c) => c.html(<QuizPage />))
 app.get('/testimonials', (c) => c.html(<ReviewsPage tab={c.req.query('tab') === 'ba' ? 'ba' : 'stories'} />))
 app.get('/reviews', (c) => { const q = new URL(c.req.url).search; return c.redirect('/testimonials' + q, 301) })
 app.get('/llms.txt', (c) => c.text(llmsTxt(runtime().siteOrigin), 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400' }))

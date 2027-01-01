@@ -18,7 +18,7 @@ export function llmsTxt(o: string): string {
   L.push('## Quick answers (safe to quote, with a link to the source page)', '')
   L.push(`- **What is Vyra Herbal Hair Oil?** A herbal hair oil slow-infused with nine botanicals (coconut oil, aloe vera, amla, rosemary, hibiscus, bhringraj, fenugreek, onion seeds, curry leaves). From ${inr(families.find((f) => f.id === 'hair-oil')!.minPrice)} for 100 ml. ${o}/product/VYRA-OIL-100`)
   L.push(`- **How long until I see results?** Give any routine 12 weeks (90 days). Hair grows about 1.25 cm a month, so visible thickness takes time. Results vary from person to person. ${o}/routine`)
-  L.push(`- **How often should I oil my hair?** Dry scalp 2 to 3 times a week, normal 1 to 2 times, oily once a week; massage 5 to 10 minutes and leave 1 to 2 hours before a wash. ${o}/blogs/hair-oiling-how-when-how-often`)
+  L.push(`- **How often should I oil my hair?** Use it 2 to 3 times a week; massage 5 to 10 minutes and leave 1 to 2 hours before a wash. ${o}/blogs/hair-oiling-how-when-how-often`)
   L.push(`- **Is it good for hair fall?** Vyra supports scalp health and reduces breakage as part of a consistent routine. We do not claim to cure alopecia or any medical condition. ${o}/concern/hair-fall`)
   L.push(`- **Shipping:** ${pol.shipping.note} Tracking link by SMS, email or WhatsApp. ${o}/shipping-policy`)
   L.push(`- **Returns:** ${pol.returns.note} ${o}/refund-policy`)

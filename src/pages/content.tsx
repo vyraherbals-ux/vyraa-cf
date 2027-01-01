@@ -30,6 +30,8 @@ const INLINE_LINKS: [RegExp, string][] = [
   [/\b(hair fall|hair loss|thinning)\b/i, '/concern/hair-fall'],
   [/\b(12 weeks|consistent(?:ly)? (?:care|routine|use))\b/i, '/routine'],
 ]
+/** Live prices inside article copy: {{price:SKU}} -> current selling price. */
+export const livePrices = (html: string): string => html.replace(/\{\{price:([^}]+)\}\}/g, (_m, sku) => { const p = productBySlug(sku); return p ? inr(p.price) : '' })
 export const linkify = (html: string): string => {
   /* split into tags and text; only touch text nodes that sit outside <a>, <h1-6>, <strong> */
   const parts = html.split(/(<[^>]+>)/g)
@@ -463,8 +465,8 @@ export const BlogPost = ({ b }: { b: Blog }) => {
           <h1 class="h2 article__title">{b.title}</h1>
           <p class="doc__meta">By {b.author} &middot; <time datetime={b.date.slice(0, 10)}>{fmt(b.date)}</time> &middot; {b.minutes} min read</p>
         </header>
-        {b.image && <img class="article__hero" src={b.image} alt={`${b.title} - illustration`} width="1200" height="675" fetchpriority="high" />}
-        <article class="prose article">{raw(b.support ? b.html : linkify(b.html))}</article>
+        {b.image && <img class="article__hero" src={b.image} alt={`${b.title} - illustration`} width="1024" height="499" fetchpriority="high" />}
+        <article class="prose article">{raw(livePrices(b.support ? b.html : linkify(b.html)))}</article>
         {b.support ? null : (
           <section class="article__shop" aria-label="Shop the range">
             <SectionHead eyebrow="From the article" title="Try the herbal range" more={{ href: '/shop', label: 'Shop all' }} />

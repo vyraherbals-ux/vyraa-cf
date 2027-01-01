@@ -27,13 +27,12 @@ export const OrderPlaced = ({ id }: { id: string }) => (
       <h1 class="h2">Thank you, your order is confirmed</h1>
       <p class="section__sub">We have received your order and payment. A confirmation is on its way to you on WhatsApp, SMS and email.</p>
       <dl class="result-facts">
-        <div><dt>Order ID</dt><dd id="op-id">{id}</dd></div>
         <div><dt>Estimated delivery</dt><dd id="op-eta">7 to 12 working days</dd></div>
-        <div id="op-awb-row" hidden><dt>Tracking number (AWB)</dt><dd class="copyrow"><span id="op-awb"></span><button type="button" class="copybtn" id="op-awb-copy" aria-label="Copy tracking number"><Icon n="copy" /><span>Copy</span></button></dd></div>
+        <div id="op-awb-row"><dt>Tracking number (AWB)</dt><dd class="copyrow"><a id="op-awb" href="/track-order" aria-live="polite">Being generated&hellip;</a><button type="button" class="copybtn" id="op-awb-copy" aria-label="Copy tracking number"><Icon n="copy" /><span>Copy</span></button></dd></div>
       </dl>
       <div class="result-actions">
-        <a class="btn" id="op-track" href={`/track-order?id=${encodeURIComponent(id)}`}><Icon n="truck" /> Track order</a>
-        <a class="btn btn--outline" id="op-wa" href={wa(`Hi Vyra Herbals, I need help with my order ${id}.`)} rel="noopener"><Icon n="chat" /> WhatsApp support</a>
+        <a class="btn" id="op-track" href="/track-order"><Icon n="truck" /> Track order</a>
+        <a class="btn btn--outline" id="op-wa" href={wa(`Hi Vyra Herbals, I need help with my order.`)} rel="noopener"><Icon n="chat" /> WhatsApp support</a>
       </div>
       <div id="op-body" class="result-summary" aria-live="polite" />
       <p class="result-note">Your tracking link is sent as soon as the courier generates it. You can also check progress any time on the Track order page.</p>

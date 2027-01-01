@@ -188,7 +188,7 @@ export const ProductPage = ({ f, v }: { f: Family; v: Variant }) => {
               )}
               <details>
                 <summary>Delivery and returns<Icon n="chev" /></summary>
-                <div class="acc__body"><p>Free shipping on all orders across India with Delhivery, Xpressbees, Ecom Express and DTDC. Questions? WhatsApp us on {'+91 9866082590'}.</p></div>
+                <div class="acc__body"><p>Free shipping on all orders across India with Delhivery, Xpressbees, Amazon Shipping and Blue Dart. Questions? WhatsApp us on {'+91 9866082590'}.</p></div>
               </details>
             </div>
             {concernsFor.length > 0 && (

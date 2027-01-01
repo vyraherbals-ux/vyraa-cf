@@ -87,7 +87,7 @@ export const Home = () => {
                 </div>
               </div>
               <div class="unit-proof__caption">
-                <span class="unit-proof__quote">★★★★★ "Visible hair regrowth & fall control in 12 weeks"</span>
+                <span class="unit-proof__quote">★★★★★ "Less hair fall and healthier-looking hair with steady use"</span>
                 <span class="unit-proof__hint"><span class="hint-t">Tap to zoom results</span><span class="hint-d">View full results</span> <Icon n="arrow" /></span>
               </div>
             </div>
@@ -125,7 +125,7 @@ export const Home = () => {
                 <div class="unit-combo__trust-badges">
                   <span><Icon n="truck" /> Free India Delivery</span>
                   <span><Icon n="leaf" /> 100% Herbal</span>
-                  <span><Icon n="shield" /> ISO & GMP Certified</span>
+                  <span><Icon n="shield" /> Sulphate &amp; paraben free</span>
                 </div>
               </div>
             </div>
@@ -140,7 +140,7 @@ export const Home = () => {
         <ul>
           <li><Icon n="heart" /><span><b data-count="3000" data-suffix="+">3000+</b> happy customers</span></li>
           <li><Icon n="star" /><span><b data-count="90" data-suffix="%">90%</b> customer satisfaction</span></li>
-          <li><Icon n="shield" /><span><b>ISO 9001:2015</b> &amp; GMP certified</span></li>
+          <li><Icon n="shield" /><span><b>Sulphate &amp; paraben</b> free</span></li>
           <li><Icon n="truck" /><span><b>Free shipping</b> across India</span></li>
         </ul>
       </section>
@@ -240,7 +240,7 @@ export const Home = () => {
                 <li><div><b>Sourcing herbs</b><span>Amla, bhringraj, rosemary, hibiscus and curry leaves, selected and dried.</span></div></li>
                 <li><div><b>Slow infusion</b><span>Herbs are steeped into pure coconut oil, not rushed.</span></div></li>
                 <li><div><b>Hand-blended batches</b><span>Small batches, mixed by hand in Telangana, India.</span></div></li>
-                <li><div><b>Checked and packed</b><span>Quality-checked under ISO 9001:2015 and GMP, then shipped free.</span></div></li>
+                <li><div><b>Checked and packed</b><span>Quality-checked by hand, then shipped free.</span></div></li>
               </ol>
             </div>
           </div>
@@ -250,12 +250,9 @@ export const Home = () => {
       {/* 10. certifications, promises, founder, journey */}
       <section class="section" aria-labelledby="certs-title">
         <div class="wrap">
-          <SectionHead eyebrow="Trust" title="Certified and made with care" />
-          <div class="certs__grid">
-            {['iso', 'gmp', 'msme', 'sulphate-free'].map((c) => (<div class="cert"><img src={`/static/img/certs/${c}.webp`} alt={`${c.toUpperCase()} certification`} width="120" height="120" loading="lazy" /></div>))}
-          </div>
+          <SectionHead eyebrow="Trust" title="Made with care" />
           <ol class="promises">
-            <li class="promise"><span class="promise__n">01</span><h3>100% natural</h3><p>Traditional herbs and pure coconut oil. No sulphates, parabens or harsh chemicals.</p></li>
+            <li class="promise"><span class="promise__n">01</span><h3>100% natural</h3><p>Traditional herbs and pure coconut oil. No sulphates or parabens.</p></li>
             <li class="promise"><span class="promise__n">02</span><h3>Handmade in small batches</h3><p>Every bottle is blended by hand in Telangana, India.</p></li>
             <li class="promise"><span class="promise__n">03</span><h3>Honest results</h3><p>Visible change takes steady use, around 12 weeks (90 days). We say so up front.</p></li>
             <li class="promise"><span class="promise__n">04</span><h3>Free shipping</h3><p>Delivered across India with trusted partners at no extra cost.</p></li>
@@ -297,7 +294,7 @@ export const Home = () => {
               <li><b>The kitchen</b><span>First herbal blends made at home.</span></li>
               <li><b>Shared with friends</b><span>Word of mouth turns into repeat orders.</span></li>
               <li><b>Vyra Herbals</b><span>A small workshop in Telangana, India.</span></li>
-              <li><b>Certified</b><span>ISO 9001:2015 and GMP certification.</span></li>
+              <li><b>Growing</b><span>Thousands of happy customers and repeat orders.</span></li>
               <li><b>Across India</b><span>Free shipping, plus Amazon, Flipkart and Meesho.</span></li>
             </ul>
           </div>
@@ -376,7 +373,7 @@ export const Home = () => {
           <div class="service"><Icon n="truck" /><b>Door delivery</b><p>Free shipping across India.</p></div>
           <div class="service"><Icon n="tag" /><b>Affordable pricing</b><p>Directly from the maker.</p></div>
           <div class="service"><Icon n="headset" /><b>Quick support</b><p>Reach us on WhatsApp.</p></div>
-          <div class="service"><Icon n="lock" /><b>Secure payments</b><p>100% secure via EaseBuzz.</p></div>
+          <div class="service"><Icon n="lock" /><b>Secure payments</b><p>100% secure payments via Shiprocket.</p></div>
         </div>
       </section>
       <a class="wa-fab" id="wa-fab" href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi Vyra Herbals, I have a question about hair care.')}`} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><BrandIcon n="whatsapp" /><span class="wa-fab__t">Chat with us</span></a>

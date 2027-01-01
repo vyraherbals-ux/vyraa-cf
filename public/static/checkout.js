@@ -1,6 +1,6 @@
 /* Vyra Herbals - checkout hand-off (storefront side only; all business logic lives on the backend).
  * Primary : Shiprocket Fastrr headless checkout (guest friendly: OTP, saved addresses, UPI/cards/COD).
- * Fallback: WhatsApp ordering (server flow: address -> pay link / Rs100 advance COD -> Easebuzz).
+ * Fallback: WhatsApp ordering (server flow: address -> pay link / Rs100 advance COD -> Shiprocket).
  * The browser only ever sends {id, quantity}; prices are re-read from the database by the backend. */
 (function () {
   'use strict';

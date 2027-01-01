@@ -51,7 +51,7 @@ const json = (o: unknown) => raw(JSON.stringify(o).replace(/</g, '\\u003c'))
 
 /* ---------------------------------------------------------------- marquee */
 export const KEYWORDS = [
-  '100% Natural', 'Herbal', 'Sulphate Free', 'Paraben Free', 'Chemical Free',
+  '100% Natural', 'Herbal', 'Sulphate Free', 'Paraben Free',
   'Handmade in India', 'Free Shipping', 'Suitable for All Hair Types', '9 Traditional Herbs', 'Rosemary', 'Bhringraj', 'Amla', 'Neem', 'Truth in Every Drop',
 ]
 export const Marquee = () => {
@@ -166,6 +166,38 @@ export const ProductCard = ({ f, eager, hidden }: { f: Family; eager?: boolean; 
   )
 }
 
+/** One card per variant/pack (used on categories with <= 2 products). Links to the canonical product with the variant preselected. */
+export const VariantCard = ({ f, v, eager }: { f: Family; v: Variant; eager?: boolean }) => {
+  const p = v.product
+  const href = `/product/${v.slug}`
+  const d = off(p)
+  return (
+    <article class="pcard pcard--variant" data-fid={f.id} data-cat={f.category}>
+      <a class="pcard__media" href={href} aria-label={`${f.title} ${variantLabel(f, v)}`}>
+        <img src={p.images[0]} srcset={smallSet(p.images[0])} sizes="(min-width: 880px) 280px, 46vw" alt={`${f.title} - ${p.name}`} width="480" height="480" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        {d > 0 && <span class="pcard__pill pcard__pill--off">{d}% OFF</span>}
+      </a>
+      <button type="button" class="wish-btn" data-wish={v.slug} aria-pressed="false" aria-label="Save to wishlist"><Icon n="heart" /></button>
+      <div class="pcard__body">
+        <p class="pcard__eyebrow">{eyebrowOf(f)}</p>
+        <h3 class="pcard__title"><a href={href}>{f.title} <span class="pcard__size">{optLabel(f, v)}</span></a></h3>
+        {f.reviewCount > 0 && (
+          <a class="pcard__rev" href={`${href}#reviews`} aria-label={`Rated ${f.rating.toFixed(1)} out of 5 from ${f.reviewCount} reviews`}>
+            <Icon n="star" fill /><b>{f.rating.toFixed(1)}</b><span>{'\u00B7'} {f.reviewCount} review{f.reviewCount === 1 ? '' : 's'}</span>
+          </a>
+        )}
+        <div class="pcard__buy">
+          <div class="pcard__price">
+            <span class="price">{inr(p.price)}</span>
+            {d > 0 && <span class="mrp">{inr(p.mrp || 0)}</span>}
+          </div>
+          <button type="button" class="btn btn--block btn--sm btn--bag" data-add={v.slug}><Icon n="bag" /> Add to cart</button>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 /* ---------------------------------------------------------------- layout */
 export type LayoutProps = {
   title: string
@@ -237,7 +269,7 @@ export const SearchBar = ({ q }: { q?: string }) => (
 )
 
 export const Layout = (p: LayoutProps) => {
-  const desc = p.desc || '100% natural, handmade herbal hair care from Vyra Herbals. Chemical-free, sulphate-free, paraben-free. ISO 9001:2015 and GMP certified. Free shipping across India.'
+  const desc = p.desc || '100% natural, handmade herbal hair care from Vyra Herbals. Sulphate-free and paraben-free. Free shipping across India.'
   const image = p.image || '/static/img/brand/og.webp'
   const rt = runtime()
   const abs = (u: string) => (u.startsWith('http') ? u : rt.siteOrigin + u)
@@ -331,7 +363,7 @@ export const Layout = (p: LayoutProps) => {
                       <img src={`/static/img/ship/${d}.webp`} alt={d} loading="lazy" height="26" />
                     ))}
                   </div>
-                  <p style="margin-top:12px;font-size:12.5px">100% secure payments by EaseBuzz</p>
+                  <p style="margin-top:12px;font-size:12.5px">100% secure payments via Shiprocket</p>
                 </div>
                 <div class="footer__cols">
                   <div>
@@ -373,7 +405,7 @@ export const Layout = (p: LayoutProps) => {
                 </div>
               </div>
               <div class="footer__legal">
-                <span>{'\u00A9'} 2026 VyraHerbals. All rights reserved. <a class="footer__credit" href={`mailto:surisetti.dev@gmail.com?subject=${encodeURIComponent('Website development enquiry (seen on vyraherbals.com)')}&body=${encodeURIComponent('Hi VJ,\n\nI came across your work on the Vyra Herbals website (vyraherbals.com) and would like to talk about a project.\n\nName:\nWhat I need built:\nTimeline / budget:\n\nThanks!')}`} rel="author" title="Developed by VJ - click to email about a project"><span aria-hidden="true">&lt;/&gt;</span> Developed by VJ</a></span>
+                <span>{'\u00A9'} 2026 Vyra Herbals. All rights reserved. <a class="footer__credit" href={`mailto:surisetti.dev@gmail.com?subject=${encodeURIComponent('Website development enquiry (seen on vyraherbals.com)')}&body=${encodeURIComponent('Hi VJ,\n\nI came across your work on the Vyra Herbals website (vyraherbals.com) and would like to talk about a project.\n\nName:\nWhat I need built:\nTimeline / budget:\n\nThanks!')}`} rel="author" title="Developed by VJ - click to email about a project"><span aria-hidden="true">&lt;/&gt;</span> Developed by VJ</a></span>
                 <span><a href="/privacy-policy">Privacy</a> {'\u00B7'} <a href="/terms-conditions">Terms</a> {'\u00B7'} <a href="/shipping-policy">Shipping</a> {'\u00B7'} <a href="/refund-policy">Refunds</a></span>
               </div>
             </div>

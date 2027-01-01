@@ -299,7 +299,7 @@
     var rows = $$('.chips[data-filter]');
     $$('.chips').forEach(centerChip);
     var grid = $('[data-shop-grid]'); if (!grid || !rows.length) return;
-    var row = rows[0], count = $('[data-count]'), cards = $$('.pcard', grid);
+    var row = rows[0], count = $('[data-shown]'), cards = $$('.pcard', grid);
     function apply(cat, push) {
       var n = 0;
       cards.forEach(function (c) { var show = !cat || c.dataset.cat === cat; c.hidden = !show; if (show) n++; });
@@ -493,7 +493,7 @@
   /* ------------------------------------------------------------ misc */
   /* animated counters: 0 -> target once, when scrolled into view (final number is in the HTML for no-JS/bots) */
   function initCounters() {
-    var els = $$('[data-count]'); if (!els.length) return;
+    var els = $$('[data-count]').filter(function (e) { return isFinite(parseFloat(e.dataset.count)); }); if (!els.length) return;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce || !('IntersectionObserver' in window)) return;
     function run(el) {

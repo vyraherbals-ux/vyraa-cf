@@ -180,7 +180,7 @@ export const ShippingPolicy = () => (
       { h: 'Delivery time', body: ['Most orders arrive within <strong>7 to 12 working days</strong> across India. Remote and hilly areas, festivals, weather and courier delays can add a few days. Delivery times are estimates, not guarantees.'] },
       { h: 'Shipping charges', body: ['Shipping is <strong>free</strong> on our products. Prepaid orders have no extra charge. If you choose partial Cash on Delivery on an eligible pincode, a small COD handling charge may apply; it is shown at checkout before you pay.'] },
       { h: 'Payment options', body: ['You can pay online with UPI, cards, net banking and wallets. On eligible pincodes you can choose <strong>partial Cash on Delivery</strong>: pay a small amount online to confirm the order, and the balance in cash or UPI to the courier when the parcel arrives.'] },
-      { h: 'Courier partners', body: ['We ship through iCarry and its courier network, which includes partners such as Delhivery, Xpressbees, Ecom Express and DTDC. The courier is assigned automatically based on your pincode.'] },
+      { h: 'Courier partners', body: ['We ship through iCarry and its courier network, which includes partners such as Delhivery, Xpressbees, Amazon Shipping and Blue Dart. The courier is assigned automatically based on your pincode.'] },
       { h: 'Order processing and tracking', body: [
         'Once your payment is confirmed we pack your order and book it with the courier. You will receive:',
         ['an order confirmation by SMS, email or WhatsApp,', 'a tracking message as soon as the courier generates the tracking link (this can take a short while after the order is confirmed),', 'status updates as the parcel moves.'],
@@ -230,7 +230,7 @@ export const FAQS: { group: string; items: [string, string][] }[] = [
     ['Can men and women both use Vyra products?', 'Yes. All Vyra Herbals products are formulated for both men and women.'],
   ] },
   { group: 'Trust and support', items: [
-    ['How can I trust Vyra Herbals?', 'We are open about our ingredients, we are ISO 9001:2015 and GMP certified, we share real customer results and reviews, and our support team answers every message. If something is not right, we fix it.'],
+    ['How can I trust Vyra Herbals?', 'We are open about our ingredients, we list every ingredient, we share real customer results and reviews, and our support team answers every message. If something is not right, we fix it.'],
     ['Do you offer wholesale pricing for bulk orders?', 'Yes. Please contact us with the products and quantities you need and we will share wholesale pricing.'],
     ['How can I give feedback?', 'Use the Contact Us page, message us on WhatsApp, or tag us on Instagram and YouTube. We read every message.'],
   ] },
@@ -342,7 +342,7 @@ export const About = () => {
       <div class="about-hero">
         <img src="/static/img/brand/founder.webp" alt="Sahera Banu, founder of Vyra Herbals" width="420" height="460" loading="eager" />
         <div>
-          <p>At Vyra Herbals we believe in the power of nature to nurture your hair. We craft hair care using only natural plant extracts, herbs and botanicals, with no sulphates, no parabens and no harsh chemicals.</p>
+          <p>At Vyra Herbals we believe in the power of nature to nurture your hair. We craft hair care using only natural plant extracts, herbs and botanicals, with no sulphates and no parabens.</p>
           <p>Our mission is simple: safe, effective hair care that you can trust, whether you want to nourish dry or frizzy hair, reduce hair fall or support healthy growth.</p>
           <div class="about-hero__btns"><a class="btn btn--sm" href="/shop">Shop the range</a><a class="btn btn--sm btn--outline" href="/testimonials">Read customer stories</a></div>
         </div>
@@ -351,9 +351,9 @@ export const About = () => {
       <h2>Why choose Vyra Herbals?</h2>
       <ul class="about-points">
         <li><Icon n="leaf" /><div><b>Natural ingredients</b><span>Plant extracts, herbs and botanicals to nourish hair and scalp.</span></div></li>
-        <li><Icon n="shield" /><div><b>Chemical-free</b><span>Free from sulphates, parabens and other harsh chemicals that can damage hair.</span></div></li>
+        <li><Icon n="shield" /><div><b>Sulphate &amp; paraben free</b><span>Made without sulphates and parabens, which can be harsh on hair.</span></div></li>
         <li><Icon n="drop" /><div><b>Real, honest results</b><span>Formulated for visible results over weeks of regular use, and we say so plainly.</span></div></li>
-        <li><Icon n="check" /><div><b>Certified</b><span>ISO 9001:2015 and GMP certified, MSME registered.</span></div></li>
+        <li><Icon n="check" /><div><b>Made in small batches</b><span>Hand-blended and quality-checked in Telangana, India.</span></div></li>
       </ul>
 
       <h2>Our products</h2>
@@ -372,9 +372,6 @@ export const About = () => {
       <p>So if you are reading this and struggling with your hair, you are not alone, and there is hope. We understand your frustration because we have been there. Join us in embracing natural, healthy hair.</p>
       <p class="about-sig"><b>Sahera Banu</b> Founder, Vyra Herbals</p>
 
-      <div class="about-certs">
-        {['iso', 'gmp', 'msme', 'sulphate-free'].map((c) => (<img src={`/static/img/certs/${c}.webp`} alt={`${c.toUpperCase()} certification`} width="96" height="96" loading="lazy" />))}
-      </div>
     </Doc>
   )
 }

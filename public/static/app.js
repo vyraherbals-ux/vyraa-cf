@@ -630,7 +630,7 @@
         q.o.map(function (o) { return '<button type="button" class="quiz__opt" data-v="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('') + '</fieldset>' +
         (i ? '<button type="button" class="linkbtn" data-back>Back</button>' : '');
     }
-    function item(sku) { var it = DATA.items[sku]; return it ? '<a class="quiz__pick" href="' + it.u + '"><img src="' + it.i + '" alt="" width="72" height="72"><span><b>' + esc(it.n) + '</b><small>' + inr(it.p) + (it.m > it.p ? ' <s>' + inr(it.m) + '</s>' : '') + '</small></span></a>'; }
+    function item(sku) { var it = DATA.items[sku]; return it ? '<a class="quiz__pick" href="' + it.u + '"><img src="' + it.i + '" alt="" width="72" height="72"><span><b>' + esc(it.n) + '</b><small>' + inr(it.p) + (it.m > it.p ? ' <s>' + inr(it.m) + '</s>' : '') + '</small></span></a>' : ''; }
     function done() {
       bar.style.width = '100%'; form.hidden = true; res.hidden = false;
       var main = A.start === 'oil' ? 'VYRA-OIL-100' : 'vyra-healthy-hair-kit';

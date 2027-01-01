@@ -98,6 +98,7 @@
   function render() {
     var n = count(), b = $('#cart-count');
     if (b) { b.textContent = n; b.classList.toggle('is-on', n > 0); }
+    var ctn = $('#cart-title-n'); if (ctn) ctn.textContent = n;
     var nb = $('#nav-cart-count'); if (nb) { nb.textContent = n; nb.classList.toggle('is-on', n > 0); }
     var body = $('#cart-body'), foot = $('#cart-foot');
     if (!body) return;
@@ -118,7 +119,7 @@
     var cbox = coupon
       ? '<div class="coupon coupon--on"><span><b>' + esc(coupon.code) + '</b> applied</span><button type="button" class="linkbtn" data-coupon-remove>Remove</button></div>'
       : '<form class="coupon" data-coupon-form novalidate><label class="sr-only" for="coupon-input">Coupon code</label><input id="coupon-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Coupon code" maxlength="40"' + (cbusy ? ' disabled' : '') + '><button type="submit" class="btn btn--sm btn--outline" style="margin:0"' + (cbusy ? ' disabled' : '') + '>' + (cbusy ? 'Checking...' : 'Apply') + '</button></form>';
-    var saveAll = savings + disc;
+    var saveAll = savings + disc, mrpTotal = cart.reduce(function (a, l) { var it = DATA.items[l.sku]; return a + Math.max(it.m || 0, it.p) * l.qty; }, 0);
     /* scrollable extras live under the items so the footer stays tiny */
     body.insertAdjacentHTML('beforeend',
       '<div class="cextras"><div class="freebar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg>Free shipping &middot; COD available</div>' +
@@ -126,8 +127,10 @@
       '<p class="drawer__note">UPI, cards, wallets and Cash on Delivery. Final price is confirmed at secure checkout.</p>' +
       '<button type="button" class="linkbtn drawer__wa" data-wa-order>Prefer to order on WhatsApp?</button></div>');
     foot.innerHTML =
-      '<div class="foot__sums"><div class="drawer__row"><span>Subtotal</span><b>' + inr(pay) + '</b></div>' +
-      (saveAll ? '<div class="drawer__row foot__save"><span>Discount applied</span><span>&minus;' + inr(saveAll) + '</span></div>' : '') + '</div>' +
+      '<div class="foot__sums">' +
+      (mrpTotal > t ? '<div class="drawer__row"><span>MRP total</span><s>' + inr(mrpTotal) + '</s></div>' : '') +
+      (saveAll ? '<div class="drawer__row foot__save"><span>Discount applied (vs MRP)</span><span>&minus;' + inr(mrpTotal - t + disc) + '</span></div>' : '') +
+      '<div class="drawer__row drawer__row--total"><span>Total to pay</span><b>' + inr(pay) + '</b></div></div>' +
       '<button type="button" class="btn btn--block" data-checkout>Checkout securely</button>';
   }
   function waOrder() {
@@ -441,7 +444,7 @@
       var inc = $('#pdp-includes'); if (inc) { inc.hidden = !p.inc.length; var ul = $('ul', inc); if (ul) ul.innerHTML = p.inc.map(function (i) { return '<li><svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' + esc(i) + '</li>'; }).join(''); }
       var pd = $('#pdp-desc'); if (pd) pd.textContent = p.d;
       var bp = $('#buybar-price'), bm = $('#buybar-mrp'), bl = $('#buybar-label');
-      if (bp) bp.textContent = inr(p.p); if (bm) { bm.textContent = p.m > p.p ? inr(p.m) : ''; } if (bl) bl.textContent = cur.label;
+      if (bp) bp.textContent = inr(p.p * qty); if (bm) { bm.textContent = p.m > p.p ? inr(p.m * qty) : ''; } if (bl) bl.textContent = qty > 1 ? qty + ' \u00D7 ' + inr(p.p) + (cur.label ? ' \u00B7 ' + cur.label : '') : cur.label;
       if (!first) { setGallery(p.i); }
       document.title = (p.n || D.title) + ' | Vyra Herbals';
       pdpSku = cur.slug; wishSync();
@@ -458,8 +461,8 @@
       }
       var th = e.target.closest('[data-th]');
       if (th) { var i = +th.dataset.th; track.scrollTo({ left: track.clientWidth * i, behavior: 'smooth' }); }
-      if (e.target.closest('#qty-minus')) { qty = Math.max(1, qty - 1); $('#qty-val').textContent = qty; }
-      if (e.target.closest('#qty-plus')) { qty = Math.min(20, qty + 1); $('#qty-val').textContent = qty; }
+      if (e.target.closest('#qty-minus')) { qty = Math.max(1, qty - 1); $('#qty-val').textContent = qty; sync(true); }
+      if (e.target.closest('#qty-plus')) { qty = Math.min(20, qty + 1); $('#qty-val').textContent = qty; sync(true); }
     });
     root.addEventListener('change', function (e) {
       var s = e.target.closest('select[data-pdp-select]');
@@ -589,6 +592,21 @@
       star = +b.dataset.rstar; $$('[data-rstar]', w).forEach(function (x) { x.classList.toggle('is-on', x === b); }); apply();
     });
     var sel = $('[data-rprod]', w); if (sel) sel.addEventListener('change', function () { fam = sel.value; apply(); });
+  }
+  /* read-more on clamped reviews + make #reviews anchors land below the sticky header */
+  function initReadMore() {
+    $$('.vrev__card p').forEach(function (p) {
+      if (p.dataset.rm) return; p.dataset.rm = '1'; p.classList.add('vrev__txt');
+      if (p.scrollHeight > p.clientHeight + 2) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn vrev__more'; b.textContent = 'Read more'; b.setAttribute('aria-expanded', 'false');
+        b.addEventListener('click', function () { var o = p.classList.toggle('is-open'); b.textContent = o ? 'Show less' : 'Read more'; b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+        p.insertAdjacentElement('afterend', b);
+      }
+    });
+  }
+  function initHashScroll() {
+    function go() { if (!location.hash) return; var el = null; try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {} if (el) el.scrollIntoView({ block: 'start' }); }
+    if (location.hash === '#reviews') { go(); window.addEventListener('load', function () { setTimeout(go, 150); }); }
   }
   function initReviewSort() {
     var sel = $('[data-review-sort]'), list = $('[data-review-list]'); if (!sel || !list) return;
@@ -727,5 +745,5 @@
   }
 
 
-  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
+  load(); render(); initSearch(); initChrome(); initFilters(); initReviewFilter(); initReviewSort(); initReadMore(); initHashScroll(); initPdp(); initWishlist(); initDots(); initRailArrows(); initAutoScroll(); initSheetDrag(); initReveal(); initTabs(); initDenseHero(); initContact(); initCounters(); initHeroFab();
 })();

@@ -303,7 +303,7 @@ export const Layout = (p: LayoutProps) => {
           <link rel="icon" href="/static/img/brand/logo.webp" />
           {p.head}
           <link rel="preload" href="/static/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin="" />
-          <link rel="stylesheet" href="/static/style.css?v=19" />
+          <link rel="stylesheet" href="/static/style.css?v=20" />
           {p.ld ? <script type="application/ld+json">{json(p.ld)}</script> : null}
         </head>
         <body class={`${p.hideNav ? '' : 'has-bottom-nav'}${p.buybar ? ' has-buybar' : ''}`}>
@@ -453,7 +453,7 @@ export const Layout = (p: LayoutProps) => {
           {/* cart drawer */}
           <aside class="drawer" id="cart" role="dialog" aria-modal="true" aria-label="Your cart">
             <div class="drawer__head">
-              <h3>Your cart</h3>
+              <h3 id="cart-title">Your cart (<span id="cart-title-n">0</span>)</h3>
               <button type="button" class="icon-btn" data-close aria-label="Close cart"><Icon n="x" /></button>
             </div>
             <div class="drawer__body" id="cart-body" />
@@ -474,7 +474,7 @@ export const Layout = (p: LayoutProps) => {
             <script id="vyra-analytics" type="application/json">{json(rt.analytics)}</script>
           ) : null}
           <script src="/static/analytics.js?v=4" defer />
-          <script src="/static/app.js?v=25" defer />
+          <script src="/static/app.js?v=26" defer />
           <script src="/static/checkout.js?v=13" defer />
         </body>
       </html>

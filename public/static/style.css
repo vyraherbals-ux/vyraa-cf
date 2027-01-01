@@ -2097,3 +2097,13 @@ details.faq p { margin: 8px 0 0; line-height: 1.65; }
   .proof-panel img { height: auto; max-height: 100%; aspect-ratio: 1 / 1; object-fit: contain; object-position: center; }
   .unit-proof:hover .proof-panel img { transform: none; }
 }
+
+/* ---- round 12: reviews, cart totals, variant cards ---- */
+#reviews, .vrev, [id="reviews"] { scroll-margin-top: 92px; }
+.vrev__txt { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.vrev__txt.is-open { -webkit-line-clamp: unset; display: block; overflow: visible; }
+.vrev__more { margin: 4px 0 0; font-size: 13.5px; font-weight: 600; color: var(--leaf, #4b6b2a); text-decoration: underline; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.drawer__row--total { border-top: 1px dashed rgba(0,0,0,.18); margin-top: 6px; padding-top: 8px; font-size: 17px; font-weight: 700; }
+.drawer__row s { color: var(--muted); }
+.pcard__size { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.routine-row { margin-top: 28px; }
